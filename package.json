@@ -1,0 +1,33 @@
+{
+  "name": "goldiee",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Goldiee — Unified MDM, CDGC, CDI, and CDQ Data Engineering Playground",
+  "scripts": {
+    "postinstall": "node -e \"const fs=require('fs'); fs.mkdirSync('public',{recursive:true}); fs.copyFileSync('node_modules/sql.js/dist/sql-wasm.wasm','public/sql-wasm.wasm');\"",
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "VITE_BASE=/Goldiee/ tsc --noEmit && VITE_BASE=/Goldiee/ vite build",
+    "start": "node server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "papaparse": "^5.7.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,118 @@
+/* Interactive DAG Canvas for CDI Mapping Designer & CDGC Lineage */
+.dag-viewport {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+  background: #f5f7fa;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  min-height: 340px;
+}
+
+.dag-canvas {
+  position: relative;
+  min-height: 340px;
+  transform-origin: 0 0;
+}
+
+.dag-svg-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dag-node {
+  position: absolute;
+  width: 168px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 0.12s, border-color 0.12s, opacity 0.15s;
+}
+.dag-node:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.dag-node.selected {
+  border-color: var(--accent-mdm);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18), var(--shadow-sm);
+}
+.dag-node.dimmed {
+  opacity: 0.3;
+}
+.dag-node.highlighted {
+  border-color: #d97706;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25), var(--shadow-sm);
+}
+
+.dag-node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--bg-surface-subtle);
+}
+
+.dag-node-body {
+  padding: 7px 9px 9px;
+}
+
+.dag-node-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.dag-node-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.dag-stage-header {
+  position: absolute;
+  top: 10px;
+  width: 190px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-default);
+}
+
+.port-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #64748b;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.port-dot.in {
+  left: -5px;
+}
+.port-dot.out {
+  right: -5px;
+}
