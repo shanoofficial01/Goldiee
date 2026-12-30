@@ -50,7 +50,7 @@ export function MdmMatchMergePage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <GitMerge size={19} color="#1d4ed8" /> Match &amp; Merge Engine
+            <GitMerge size={19} color="#6440a2" /> Match &amp; Merge Engine
           </h1>
           <p className="page-subtitle">
             Configure fuzzy/exact match rules, review candidate pairs side-by-side, merge manually or automatically, and respect Do-Not-Match guards.
@@ -77,7 +77,7 @@ export function MdmMatchMergePage() {
       {workspace.mdm.matchRules.length === 0 ? (
         <div className="panel">
           <div className="empty-state">
-            <div className="empty-icon-circle" style={{ background: '#dbeafe', color: '#2563eb' }}>
+            <div className="empty-icon-circle" style={{ background: '#efe6fa', color: '#6440a2' }}>
               <GitMerge size={24} />
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>

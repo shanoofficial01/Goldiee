@@ -33,7 +33,7 @@ export function CdqExceptionsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <ShieldAlert size={19} color="#be123c" /> Exception Quarantine &amp; MDM Trust Feed
+            <ShieldAlert size={19} color="#c0267a" /> Exception Quarantine &amp; MDM Trust Feed
           </h1>
           <p className="page-subtitle">Triage failing rows, export error reports, and inspect active trust-score penalties pushed straight into MDM.</p>
         </div>

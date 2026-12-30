@@ -42,7 +42,9 @@ export function LauncherModal() {
       short: 'MDM',
       subtitle: 'Master Data Studio',
       desc: 'Build entities, register sources, ingest CSVs, match & merge, unmerge & recover, and design record layouts.',
-      color: '#2563eb',
+      color: '#6440a2',
+      tileBg: '#6440a2',
+      tileInk: '#ffffd4',
       icon: Layers,
       route: '/mdm/entities',
       stat: `${workspace.mdm.entities.length} entities · ${workspace.mdm.goldenRecords.length} golden`,
@@ -52,7 +54,9 @@ export function LauncherModal() {
       short: 'CDGC',
       subtitle: 'Governance & Catalog',
       desc: 'Index assets automatically, write glossary terms, tag CDEs, run classifications, and trace column lineage.',
-      color: '#059669',
+      color: '#4d7c0f',
+      tileBg: '#ccec1c',
+      tileInk: '#2d1754',
       icon: BookOpen,
       route: '/cdgc/explorer',
       stat: `${workspace.cdgc.assets.length} assets · ${workspace.cdgc.glossaryTerms.length} terms`,
@@ -62,7 +66,9 @@ export function LauncherModal() {
       short: 'CDI',
       subtitle: 'Integration Studio',
       desc: 'Design visual node pipelines, write expressions with $$ params, preview stage outputs, and orchestrate taskflows.',
-      color: '#ea580c',
+      color: '#8e4ec6',
+      tileBg: '#8e4ec6',
+      tileInk: '#ffffff',
       icon: Workflow,
       route: '/cdi/mappings',
       stat: `${workspace.cdi.mappings.length} mappings · ${workspace.cdi.taskflows.length} taskflows`,
@@ -72,7 +78,9 @@ export function LauncherModal() {
       short: 'CDQ',
       subtitle: 'Data Quality Lab',
       desc: 'Create 6 rule types, profile columns for anomalies, quarantine bad rows, and feed trust penalties to MDM.',
-      color: '#e11d48',
+      color: '#c0267a',
+      tileBg: '#c0267a',
+      tileInk: '#ffffff',
       icon: ShieldCheck,
       route: '/cdq/rules',
       stat: `${workspace.cdq.rules.length} rules · ${openExceptions} issues`,
@@ -168,12 +176,12 @@ export function LauncherModal() {
                     key={s.id}
                     type="button"
                     className="service-card"
-                    style={{ textAlign: 'left', borderTop: `3px solid ${s.color}` }}
+                    style={{ textAlign: 'left', borderTop: `3.5px solid ${s.color}` }}
                     onClick={() => openRoute(s.route)}
                   >
                     <div className="flex-between" style={{ width: '100%' }}>
                       <div className="flex-row" style={{ gap: 10 }}>
-                        <div className="service-icon-tile" style={{ background: s.color }}>
+                        <div className="service-icon-tile" style={{ background: s.tileBg, color: s.tileInk }}>
                           <Icon size={18} />
                         </div>
                         <div>

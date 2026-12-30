@@ -50,10 +50,11 @@ function AppRoutes() {
   if (!ready) {
     return (
       <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 10 }}>
-        <svg width="36" height="36" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="6" fill="#161b26" />
-          <path d="M16 5L26 10.75V21.25L16 27L6 21.25V10.75L16 5Z" fill="#d97706" fillOpacity="0.22" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M16 9.5L22 13V19L16 22.5L10 19V13L16 9.5Z" fill="#f59e0b" />
+        <svg width="40" height="40" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#52318e" />
+          <path d="M16 5L26 10.75V21.25L16 27L6 21.25V10.75L16 5Z" fill="#ccec1c" fillOpacity="0.28" stroke="#ccec1c" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M16 9.5L22 13V19L16 22.5L10 19V13L16 9.5Z" fill="#ffffd4" />
+          <circle cx="16" cy="16" r="2.2" fill="#2d1754" />
         </svg>
         <div className="fw-600" style={{ fontSize: 14 }}>Initializing Goldiee Workspace…</div>
         <div className="text-xs muted">Loading projects, relational tables, and cross-module catalog</div>

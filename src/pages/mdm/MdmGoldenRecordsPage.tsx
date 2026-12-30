@@ -144,7 +144,7 @@ export function MdmGoldenRecordsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Layers size={19} color="#1d4ed8" /> Golden Records &amp; Unmerge Recovery
+            <Layers size={19} color="#6440a2" /> Golden Records &amp; Unmerge Recovery
           </h1>
           <p className="page-subtitle">
             Browse consolidated master records rendered by your Page Builder layout, inspect field provenance, and safely recover from false merges.
@@ -163,7 +163,7 @@ export function MdmGoldenRecordsPage() {
       {workspace.mdm.goldenRecords.length === 0 ? (
         <div className="panel">
           <div className="empty-state">
-            <div className="empty-icon-circle" style={{ background: '#dbeafe', color: '#2563eb' }}>
+            <div className="empty-icon-circle" style={{ background: '#efe6fa', color: '#6440a2' }}>
               <Layers size={24} />
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>
@@ -219,7 +219,7 @@ export function MdmGoldenRecordsPage() {
                 <div
                   key={g.goldenId}
                   className={`list-row${selectedId === g.goldenId ? ' active' : ''}`}
-                  style={g.status === 'false_merge_alert' ? { boxShadow: selectedId === g.goldenId ? 'inset 3px 0 0 #dc2626' : 'inset 3px 0 0 #ef4444' } : undefined}
+                  style={g.status === 'false_merge_alert' ? { boxShadow: selectedId === g.goldenId ? 'inset 3px 0 0 #9d174d' : 'inset 3px 0 0 #c0267a' } : undefined}
                   onClick={() => {
                     setSelectedId(g.goldenId);
                     setParams({ id: g.goldenId });
@@ -409,7 +409,7 @@ export function MdmGoldenRecordsPage() {
                               <td className="mono">{String(x.attributes.email ?? x.attributes.contact_email ?? '—')}</td>
                               <td className="tabular">
                                 <span className="muted">{x.baseTrust}%</span>
-                                {x.cdqPenalty > 0 && <span style={{ color: '#b91c1c' }}> −{x.cdqPenalty}</span>}
+                                {x.cdqPenalty > 0 && <span style={{ color: '#9d174d' }}> −{x.cdqPenalty}</span>}
                                 {' → '}
                                 <span className="fw-600">{x.effectiveTrust}%</span>
                               </td>
@@ -616,7 +616,7 @@ export function MdmGoldenRecordsPage() {
                 {livePreview.resultingRecords.map((rec, i) => (
                   <div key={rec.goldenId} className="panel" style={{ boxShadow: 'none', padding: 10 }}>
                     <div className="flex-between">
-                      <span className="mono fw-600" style={{ color: i === 0 ? 'var(--accent-mdm)' : '#b45309' }}>
+                      <span className="mono fw-600" style={{ color: i === 0 ? 'var(--accent-mdm)' : '#8e4ec6' }}>
                         {rec.goldenId} {i === 0 ? '(Remaining)' : '(Detached New)'}
                       </span>
                       <StatusBadge label={`${rec.xrefIds.length} XREF`} tone={i === 0 ? 'info' : 'warn'} />

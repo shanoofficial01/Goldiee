@@ -16,7 +16,7 @@ export function CdgcClassificationsPage() {
     sensitivity: 'confidential',
     columnPattern: '',
     valuePattern: '',
-    color: '#be123c',
+    color: '#c0267a',
     enabled: true,
   });
 
@@ -30,7 +30,7 @@ export function CdgcClassificationsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Tags size={19} color="#0f766e" /> CDE Management &amp; Classification Policies
+            <Tags size={19} color="#4d7c0f" /> CDE Management &amp; Classification Policies
           </h1>
           <p className="page-subtitle">Govern Critical Data Elements and run automated pattern-based sensitivity scans across columns and MDM fields.</p>
         </div>
@@ -38,7 +38,7 @@ export function CdgcClassificationsPage() {
           <button
             className="btn"
             onClick={() => {
-              setDraft({ id: '', name: '', code: '', description: '', sensitivity: 'confidential', columnPattern: '', valuePattern: '', color: '#be123c', enabled: true });
+              setDraft({ id: '', name: '', code: '', description: '', sensitivity: 'confidential', columnPattern: '', valuePattern: '', color: '#c0267a', enabled: true });
               setPolOpen(true);
             }}
           >

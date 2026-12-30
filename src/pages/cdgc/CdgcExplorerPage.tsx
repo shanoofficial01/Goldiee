@@ -41,7 +41,7 @@ export function CdgcExplorerPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <BookOpen size={19} color="#0f766e" /> Catalog &amp; Asset Explorer
+            <BookOpen size={19} color="#4d7c0f" /> Catalog &amp; Asset Explorer
           </h1>
           <p className="page-subtitle">Browse synchronized CSV tables, columns, MDM entities, CDI mappings, and CDQ rule sets with governance tags.</p>
         </div>

@@ -72,7 +72,7 @@ export function SqlWorkbenchPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <TerminalSquare size={19} color="#475569" /> SQL Query Workbench
+            <TerminalSquare size={19} color="#52318e" /> SQL Query Workbench
           </h1>
           <p className="page-subtitle">Run live relational SQL joins, aggregations, and anomaly checks directly across all workspace tables.</p>
         </div>

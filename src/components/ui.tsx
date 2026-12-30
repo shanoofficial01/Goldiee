@@ -106,7 +106,7 @@ export function Modal({
 
 export function ScoreBar({ value, color }: { value: number; color?: string }) {
   const clamped = Math.max(0, Math.min(100, value));
-  const autoColor = clamped >= 85 ? '#15803d' : clamped >= 65 ? '#b45309' : '#b91c1c';
+  const autoColor = clamped >= 85 ? '#4d7c0f' : clamped >= 65 ? '#8e4ec6' : '#c0267a';
   return (
     <div className="flex-row" style={{ gap: 6, minWidth: 96 }}>
       <div className="meter-bar" style={{ flex: 1 }}>

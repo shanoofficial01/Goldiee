@@ -23,13 +23,13 @@ import { StatusBadge } from '../components/ui';
 type GuideTab = 'quickstart' | 'data' | 'cdq' | 'cdi' | 'mdm' | 'cdgc' | 'recipes';
 
 const GUIDE_TABS: { id: GuideTab; label: string; color: string }[] = [
-  { id: 'quickstart', label: 'Quickstart', color: '#d97706' },
-  { id: 'data', label: 'CSV & SQL', color: '#0284c7' },
-  { id: 'cdq', label: 'CDQ · Quality', color: '#e11d48' },
-  { id: 'cdi', label: 'CDI · Pipelines', color: '#ea580c' },
-  { id: 'mdm', label: 'MDM · Master Data', color: '#2563eb' },
-  { id: 'cdgc', label: 'CDGC · Governance', color: '#059669' },
-  { id: 'recipes', label: 'Sample CSVs', color: '#b45309' },
+  { id: 'quickstart', label: 'Quickstart', color: '#6440a2' },
+  { id: 'data', label: 'CSV & SQL', color: '#4c359b' },
+  { id: 'cdq', label: 'CDQ · Quality', color: '#c0267a' },
+  { id: 'cdi', label: 'CDI · Pipelines', color: '#8e4ec6' },
+  { id: 'mdm', label: 'MDM · Master Data', color: '#6440a2' },
+  { id: 'cdgc', label: 'CDGC · Governance', color: '#4d7c0f' },
+  { id: 'recipes', label: 'Sample CSVs', color: '#aa76cb' },
 ];
 
 export function GuidePage() {
@@ -59,24 +59,46 @@ export function GuidePage() {
     <div className="page-container">
       {/* Header */}
       <div className="hub-hero" style={{ padding: '20px 24px' }}>
+        <svg className="hub-hero-art" viewBox="0 0 1100 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path
+            d="M-30 185 C 210 25, 450 235, 700 85 S 990 -10, 1140 135"
+            fill="none"
+            stroke="#fcffc8"
+            strokeOpacity="0.16"
+            strokeWidth="48"
+            strokeLinecap="round"
+          />
+          <ellipse cx="980" cy="64" rx="84" ry="30" fill="#aa76cb" fillOpacity="0.26" transform="rotate(-10 980 64)" />
+          <ellipse cx="965" cy="148" rx="80" ry="28" fill="#ccec1c" fillOpacity="0.14" transform="rotate(6 965 148)" />
+        </svg>
         <div className="stack-sm" style={{ maxWidth: 680 }}>
           <div className="flex-row">
             <span className="badge badge-amber"><Compass size={11} /> INTERACTIVE USER MANUAL</span>
           </div>
-          <h1 style={{ fontSize: 25, fontWeight: 800 }}>Goldiee Playground Guide</h1>
-          <p className="muted" style={{ fontSize: 13.5 }}>
+          <h1 style={{ fontSize: 26, fontWeight: 800, color: '#ffffd4' }}>Goldiee Playground Guide</h1>
+          <p style={{ fontSize: 13.5, color: '#ebe0fa' }}>
             Your hands-on handbook for practicing real enterprise data engineering — completely from scratch. Follow the 8 quests below, explore any studio tab, or grab a copy-paste CSV snippet to test right away.
           </p>
         </div>
-        <div className="panel" style={{ minWidth: 230, padding: '14px 16px', borderColor: '#fde68a' }}>
+        <div
+          className="panel"
+          style={{
+            minWidth: 236,
+            padding: '14px 16px',
+            background: '#ffffd4',
+            borderColor: '#ccec1c',
+            color: '#2d1754',
+            boxShadow: '0 5px 0 #3f2073',
+          }}
+        >
           <div className="flex-between" style={{ marginBottom: 6 }}>
-            <span className="fw-600 text-xs flex-row"><Sparkles size={13} color="#d97706" /> Quest Progress</span>
-            <span className="mono fw-600" style={{ fontSize: 12 }}>{doneCount}/{quests.length} ({pct}%)</span>
+            <span className="fw-600 text-xs flex-row" style={{ color: '#2d1754' }}><Sparkles size={13} color="#6440a2" /> Quest Progress</span>
+            <span className="mono fw-600" style={{ fontSize: 12, color: '#52318e' }}>{doneCount}/{quests.length} ({pct}%)</span>
           </div>
-          <div className="meter-bar" style={{ height: 9 }}>
-            <div className="meter-fill" style={{ width: `${pct}%`, background: '#d97706' }} />
+          <div className="meter-bar" style={{ height: 9, background: '#e8e4a8' }}>
+            <div className="meter-fill" style={{ width: `${pct}%`, background: '#6440a2' }} />
           </div>
-          <div className="text-xs muted" style={{ marginTop: 6 }}>
+          <div className="text-xs" style={{ marginTop: 6, color: '#503a72' }}>
             Updates live as you build inside <strong>{workspace.meta.code}</strong>!
           </div>
         </div>
@@ -90,11 +112,11 @@ export function GuidePage() {
         <div className="panel-body">
           <div className="grid-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
             {[
-              { id: 'data' as GuideTab, icon: Table2, title: '1. CSV Tables', desc: 'Relational DB + SQL', color: '#0284c7' },
-              { id: 'cdq' as GuideTab, icon: ShieldCheck, title: '2. CDQ Quality', desc: 'Rules, profiling & trust', color: '#e11d48' },
-              { id: 'cdi' as GuideTab, icon: Workflow, title: '3. CDI Pipelines', desc: 'Visual ETL & taskflows', color: '#ea580c' },
-              { id: 'mdm' as GuideTab, icon: Layers, title: '4. MDM Mastering', desc: 'Match, merge & unmerge', color: '#2563eb' },
-              { id: 'cdgc' as GuideTab, icon: Network, title: '5. CDGC Catalog', desc: 'Glossary, CDEs & lineage', color: '#059669' },
+              { id: 'data' as GuideTab, icon: Table2, title: '1. CSV Tables', desc: 'Relational DB + SQL', color: '#4c359b' },
+              { id: 'cdq' as GuideTab, icon: ShieldCheck, title: '2. CDQ Quality', desc: 'Rules, profiling & trust', color: '#c0267a' },
+              { id: 'cdi' as GuideTab, icon: Workflow, title: '3. CDI Pipelines', desc: 'Visual ETL & taskflows', color: '#8e4ec6' },
+              { id: 'mdm' as GuideTab, icon: Layers, title: '4. MDM Mastering', desc: 'Match, merge & unmerge', color: '#6440a2' },
+              { id: 'cdgc' as GuideTab, icon: Network, title: '5. CDGC Catalog', desc: 'Glossary, CDEs & lineage', color: '#4d7c0f' },
             ].map((s) => {
               const Icon = s.icon;
               const active = tab === s.id;
@@ -107,7 +129,8 @@ export function GuidePage() {
                     cursor: 'pointer',
                     textAlign: 'left',
                     borderColor: active ? s.color : 'var(--border-subtle)',
-                    borderTop: `3px solid ${s.color}`,
+                    borderTop: `3.5px solid ${s.color}`,
+                    background: active ? '#fcfde9' : 'var(--bg-surface)',
                   }}
                   onClick={() => setTab(s.id)}
                 >
@@ -126,7 +149,7 @@ export function GuidePage() {
       {/* Live 8-Step Playground Quest Board */}
       <div className="panel">
         <div className="panel-header">
-          <span className="panel-title"><Sparkles size={14} color="#d97706" /> Practice Checklist — Complete All 8 Quests</span>
+          <span className="panel-title"><Sparkles size={14} color="#6440a2" /> Practice Checklist — Complete All 8 Quests</span>
           <button className="btn btn-sm" onClick={() => setTab('recipes')}>
             Grab Sample CSVs <ArrowRight size={12} />
           </button>
@@ -136,10 +159,17 @@ export function GuidePage() {
             {quests.map((q) => (
               <div key={q.id} className={`quest-card${q.done ? ' done' : ''}`}>
                 <div className="flex-between">
-                  <span className="badge mono" style={{ background: q.done ? '#059669' : q.color, color: '#fff' }}>
+                  <span
+                    className="badge mono"
+                    style={{
+                      background: q.done ? '#ccec1c' : q.color,
+                      color: q.done ? '#2d1754' : '#fff',
+                      borderColor: q.done ? '#97bd09' : 'transparent',
+                    }}
+                  >
                     {q.done ? <Check size={10} /> : `Q${q.step}`} · {q.module}
                   </span>
-                  {q.done && <CheckCircle2 size={16} color="#059669" />}
+                  {q.done && <CheckCircle2 size={16} color="#4d7c0f" />}
                 </div>
                 <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13 }}>{q.title}</div>
                 <p className="text-xs muted" style={{ flex: 1 }}>{q.description}</p>

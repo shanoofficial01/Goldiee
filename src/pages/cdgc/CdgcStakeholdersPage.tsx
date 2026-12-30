@@ -25,7 +25,7 @@ export function CdgcStakeholdersPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Users size={19} color="#0f766e" /> Stakeholders, Ownership &amp; Stewardship
+            <Users size={19} color="#4d7c0f" /> Stakeholders, Ownership &amp; Stewardship
           </h1>
           <p className="page-subtitle">Manage governance roles and assign Data Owners and Stewards directly to tables and MDM entities.</p>
         </div>

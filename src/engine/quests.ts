@@ -41,7 +41,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Paste or upload a CSV to turn it into a queryable relational table with PK/FK hints.',
       module: 'DATA',
       route: '/data/tables',
-      color: '#0284c7',
+      color: '#4c359b',
       done: tableCount > 0,
     },
     {
@@ -51,7 +51,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Run a SELECT query or join in the SQL Workbench to explore your imported data.',
       module: 'DATA',
       route: '/data/sql',
-      color: '#0284c7',
+      color: '#4c359b',
       done: ranSql,
     },
     {
@@ -61,7 +61,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Define a null, regex, range, domain, referential, or SQL expression quality rule.',
       module: 'CDQ',
       route: '/cdq/rules',
-      color: '#e11d48',
+      color: '#c0267a',
       done: hasCdqRule,
     },
     {
@@ -71,7 +71,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Detect outliers/placeholders or execute a Rule Set to publish trust signals.',
       module: 'CDQ',
       route: '/cdq/profiling',
-      color: '#e11d48',
+      color: '#c0267a',
       done: hasProfileOrSuite,
     },
     {
@@ -81,7 +81,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Design a visual Source → Transform → Target pipeline and execute it live.',
       module: 'CDI',
       route: '/cdi/mappings',
-      color: '#ea580c',
+      color: '#8e4ec6',
       done: hasMappingRun,
     },
     {
@@ -91,7 +91,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Create a business entity, register a source system, and ingest CSV rows into MDM.',
       module: 'MDM',
       route: '/mdm/entities',
-      color: '#2563eb',
+      color: '#6440a2',
       done: hasEntityAndGolden,
     },
     {
@@ -101,7 +101,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Create a weighted match rule, detect candidate duplicates, merge, and try recovery.',
       module: 'MDM',
       route: '/mdm/match-merge',
-      color: '#2563eb',
+      color: '#6440a2',
       done: hasMatchActivity,
     },
     {
@@ -111,7 +111,7 @@ export function computePlaygroundQuests(workspace: ProjectWorkspace): Playground
       description: 'Add a domain/glossary term, tag a CDE field, or trace column lineage end-to-end.',
       module: 'CDGC',
       route: '/cdgc/lineage',
-      color: '#059669',
+      color: '#4d7c0f',
       done: hasGovernance,
     },
   ];

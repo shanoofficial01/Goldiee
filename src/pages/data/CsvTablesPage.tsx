@@ -110,7 +110,7 @@ export function CsvTablesPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Table2 size={19} color="#475569" /> CSV Tables &amp; Database Engine
+            <Table2 size={19} color="#52318e" /> CSV Tables &amp; Database Engine
           </h1>
           <p className="page-subtitle">
             Upload CSV files as relational database tables with automatic schema inference, PK/FK hints, filtering, and versioned snapshots.

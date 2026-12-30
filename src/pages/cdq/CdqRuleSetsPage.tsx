@@ -27,7 +27,7 @@ export function CdqRuleSetsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Layers size={19} color="#be123c" /> Rule Sets &amp; Mapplets
+            <Layers size={19} color="#c0267a" /> Rule Sets &amp; Mapplets
           </h1>
           <p className="page-subtitle">Execute reusable validation suites to populate quarantine, push trust downgrades to MDM, and refresh CDGC scorecards.</p>
         </div>

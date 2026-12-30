@@ -3,13 +3,13 @@
   position: relative;
   width: 100%;
   overflow: auto;
-  background-color: #faf9f6;
-  background-image: radial-gradient(#d6d0c4 1.1px, transparent 1.1px);
+  background-color: #fefff4;
+  background-image: radial-gradient(#ceb9ea 1.25px, transparent 1.25px);
   background-size: 18px 18px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border: 1.5px solid #d2bfe9;
+  border-radius: 14px;
   min-height: 320px;
-  box-shadow: inset 0 1px 3px rgba(24, 24, 27, 0.04);
+  box-shadow: inset 0 2px 6px rgba(100, 64, 162, 0.06);
 }
 
 .dag-canvas {
@@ -28,8 +28,8 @@
   position: absolute;
   width: 162px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border: 1.5px solid #d2bfe9;
+  border-radius: 11px;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   user-select: none;
@@ -37,20 +37,20 @@
   overflow: hidden;
 }
 .dag-node:hover {
-  border-color: var(--border-strong);
+  border-color: #6440a2;
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 .dag-node.selected {
-  border-color: var(--accent-gold);
-  box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.25), var(--shadow-md);
+  border-color: #6440a2;
+  box-shadow: 0 0 0 3px rgba(204, 236, 28, 0.55), 0 4px 0 #6440a2;
 }
 .dag-node.dimmed {
   opacity: 0.28;
 }
 .dag-node.highlighted {
-  border-color: #d97706;
-  box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.3), var(--shadow-md);
+  border-color: #6440a2;
+  box-shadow: 0 0 0 3px rgba(204, 236, 28, 0.55), 0 4px 0 #6440a2;
 }
 
 .dag-node-header {
@@ -58,12 +58,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 5px 9px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1.5px solid var(--border-subtle);
   font-size: 9.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background: var(--bg-surface-subtle);
+  background: #fcfde9;
 }
 
 .dag-node-body {
@@ -100,11 +100,11 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-secondary);
+  color: #4d2f85;
   padding: 4px 8px 6px;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 6px;
-  border: 1px solid var(--border-subtle);
+  background: rgba(254, 255, 244, 0.94);
+  border-radius: 7px;
+  border: 1.5px solid #dfd1f0;
   text-align: center;
 }
 
@@ -113,8 +113,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2.5px solid #d97706;
+  background: #ccec1c;
+  border: 2px solid #52318e;
   top: 50%;
   transform: translateY(-50%);
 }

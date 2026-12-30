@@ -45,7 +45,7 @@ export function CdqRulesPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <ShieldCheck size={19} color="#be123c" /> Rule Specifications
+            <ShieldCheck size={19} color="#c0267a" /> Rule Specifications
           </h1>
           <p className="page-subtitle">Define null, regex, range, domain, referential, and custom SQL rules tested live against workspace tables.</p>
         </div>
@@ -56,7 +56,7 @@ export function CdqRulesPage() {
         <div className="panel-body flush">
           {workspace.cdq.rules.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon-circle" style={{ background: '#ffe4e6', color: '#e11d48' }}>
+              <div className="empty-icon-circle" style={{ background: '#fce6f2', color: '#c0267a' }}>
                 <ShieldCheck size={24} />
               </div>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>

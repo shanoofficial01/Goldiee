@@ -48,7 +48,7 @@ export function CdgcWorkflowsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <GitBranch size={19} color="#0f766e" /> Governance Change Requests &amp; Workflows
+            <GitBranch size={19} color="#4d7c0f" /> Governance Change Requests &amp; Workflows
           </h1>
           <p className="page-subtitle">Submit, review, comment on, and approve CDE promotions, glossary updates, and false-merge remediations.</p>
         </div>

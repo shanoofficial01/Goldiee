@@ -102,7 +102,7 @@ export function MdmEntitiesPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Database size={19} color="#1d4ed8" /> Model &amp; Entity Builder
+            <Database size={19} color="#6440a2" /> Model &amp; Entity Builder
           </h1>
           <p className="page-subtitle">Define business entities, surrogate vs. business keys, lookups, relationships, and CDE tags synced to CDGC.</p>
         </div>

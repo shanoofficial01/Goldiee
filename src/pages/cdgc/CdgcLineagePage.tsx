@@ -12,11 +12,11 @@ const NODE_H = 68;
 const STAGE_X = [18, 210, 402, 594, 786];
 
 const TYPE_COLOR: Record<LineageNode['type'], string> = {
-  source_table: '#475569',
-  cdi_mapping: '#c2410c',
-  cdq_ruleset: '#be123c',
-  mdm_entity: '#1d4ed8',
-  target_table: '#0f766e',
+  source_table: '#4c359b',
+  cdi_mapping: '#8e4ec6',
+  cdq_ruleset: '#c0267a',
+  mdm_entity: '#6440a2',
+  target_table: '#4d7c0f',
 };
 
 export function CdgcLineagePage() {
@@ -64,7 +64,7 @@ export function CdgcLineagePage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Network size={19} color="#0f766e" /> End-to-End Data Lineage Graph
+            <Network size={19} color="#4d7c0f" /> End-to-End Data Lineage Graph
           </h1>
           <p className="page-subtitle">Trace Source Tables → CDI Mappings → CDQ Rule Sets → MDM Golden Entities → Curated Targets with column-level tracing.</p>
         </div>
@@ -93,10 +93,10 @@ export function CdgcLineagePage() {
           <svg className="dag-svg-layer" width={layout.width} height={layout.height}>
             <defs>
               <marker id="lin-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8" />
+                <path d="M0,0 L8,3 L0,6 Z" fill="#9a82c2" />
               </marker>
               <marker id="lin-arrow-hi" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <path d="M0,0 L8,3 L0,6 Z" fill="#d97706" />
+                <path d="M0,0 L8,3 L0,6 Z" fill="#6440a2" />
               </marker>
             </defs>
             {graph.edges.map((e) => {
@@ -115,7 +115,7 @@ export function CdgcLineagePage() {
                   key={e.id}
                   d={`M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`}
                   fill="none"
-                  stroke={highlighted ? '#d97706' : '#94a3b8'}
+                  stroke={highlighted ? '#6440a2' : '#9a82c2'}
                   strokeWidth={highlighted ? 2.5 : 1.5}
                   opacity={dimmed ? 0.18 : 0.9}
                   markerEnd={highlighted ? 'url(#lin-arrow-hi)' : 'url(#lin-arrow)'}

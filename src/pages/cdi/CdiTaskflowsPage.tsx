@@ -32,7 +32,7 @@ export function CdiTaskflowsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Activity size={19} color="#c2410c" /> Taskflows &amp; Execution Logs
+            <Activity size={19} color="#8e4ec6" /> Taskflows &amp; Execution Logs
           </h1>
           <p className="page-subtitle">Orchestrate mappings, CDQ rule suites, MDM match jobs, and CDGC catalog syncs with full row telemetry.</p>
         </div>

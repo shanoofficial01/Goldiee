@@ -21,7 +21,7 @@ export function CdgcScorecardsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <FileBarChart2 size={19} color="#0f766e" /> Quality Scorecards &amp; Profiling Summaries
+            <FileBarChart2 size={19} color="#4d7c0f" /> Quality Scorecards &amp; Profiling Summaries
           </h1>
           <p className="page-subtitle">Published quality metrics fed live from CDQ rule suites and MDM entity trust calculations.</p>
         </div>

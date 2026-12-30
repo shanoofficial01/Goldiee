@@ -17,7 +17,7 @@ export function CdiSchedulesPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <CalendarClock size={19} color="#c2410c" /> Parameterization &amp; Schedules
+            <CalendarClock size={19} color="#8e4ec6" /> Parameterization &amp; Schedules
           </h1>
           <p className="page-subtitle">Define reusable $$ parameters consumed by CDI expressions/filters and manage taskflow trigger schedules.</p>
         </div>

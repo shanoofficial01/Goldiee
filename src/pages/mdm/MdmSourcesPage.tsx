@@ -18,7 +18,7 @@ export function MdmSourcesPage() {
     name: '',
     rank: 1,
     baseTrust: 90,
-    color: '#2563eb',
+    color: '#6440a2',
     connectorType: 'CSV_SQLite',
   });
 
@@ -65,7 +65,7 @@ export function MdmSourcesPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Link2 size={19} color="#2563eb" /> Source Systems &amp; Crosswalks (XREF)
+            <Link2 size={19} color="#6440a2" /> Source Systems &amp; Crosswalks (XREF)
           </h1>
           <p className="page-subtitle">
             Register source systems, ingest CSV table rows straight into MDM golden records, and inspect crosswalk history.
@@ -78,7 +78,7 @@ export function MdmSourcesPage() {
           <button
             className="btn btn-primary"
             onClick={() => {
-              const colors = ['#2563eb', '#059669', '#ea580c', '#0284c7', '#d97706'];
+              const colors = ['#6440a2', '#4d7c0f', '#8e4ec6', '#c0267a', '#4c359b'];
               setDraft({
                 id: '',
                 code: '',
@@ -99,7 +99,7 @@ export function MdmSourcesPage() {
       {workspace.mdm.sourceSystems.length === 0 ? (
         <div className="panel">
           <div className="empty-state">
-            <div className="empty-icon-circle" style={{ background: '#dbeafe', color: '#2563eb' }}>
+            <div className="empty-icon-circle" style={{ background: '#efe6fa', color: '#6440a2' }}>
               <Link2 size={24} />
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15, color: 'var(--text-primary)' }}>
@@ -112,7 +112,7 @@ export function MdmSourcesPage() {
               <button
                 className="btn btn-primary btn-sm"
                 onClick={() => {
-                  setDraft({ id: '', code: 'ERP', name: 'Primary ERP', rank: 1, baseTrust: 94, color: '#2563eb', connectorType: 'CSV_SQLite' });
+                  setDraft({ id: '', code: 'ERP', name: 'Primary ERP', rank: 1, baseTrust: 94, color: '#6440a2', connectorType: 'CSV_SQLite' });
                   setModalOpen(true);
                 }}
               >
@@ -192,7 +192,7 @@ export function MdmSourcesPage() {
                       <td className="mono">{x.sourceKey}</td>
                       <td className="mono fw-600" style={{ color: 'var(--accent-mdm)' }}>{x.goldenId}</td>
                       <td className="tabular">{x.baseTrust}%</td>
-                      <td className="tabular" style={{ color: x.cdqPenalty > 0 ? '#be123c' : 'var(--text-muted)' }}>
+                      <td className="tabular" style={{ color: x.cdqPenalty > 0 ? '#c0267a' : 'var(--text-muted)' }}>
                         {x.cdqPenalty > 0 ? `−${x.cdqPenalty}` : '0'}
                       </td>
                       <td><StatusBadge label={`${x.effectiveTrust}%`} tone={trustTone(x.effectiveTrust)} /></td>

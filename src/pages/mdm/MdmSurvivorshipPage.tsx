@@ -35,7 +35,7 @@ export function MdmSurvivorshipPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Scale size={19} color="#1d4ed8" /> Source Ranking, Survivorship &amp; Trust Policy
+            <Scale size={19} color="#6440a2" /> Source Ranking, Survivorship &amp; Trust Policy
           </h1>
           <p className="page-subtitle">Rank authoritative systems, choose attribute-level survivorship rules, and tune CDQ-driven trust downgrades.</p>
         </div>

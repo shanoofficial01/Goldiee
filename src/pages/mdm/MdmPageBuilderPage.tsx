@@ -68,7 +68,7 @@ export function MdmPageBuilderPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <LayoutTemplate size={19} color="#1d4ed8" /> Page / UI Layout Builder
+            <LayoutTemplate size={19} color="#6440a2" /> Page / UI Layout Builder
           </h1>
           <p className="page-subtitle">Customize how entity records render inside Golden Records: sections, columns, field groupings, and related panels.</p>
         </div>

@@ -21,7 +21,7 @@ export function CdqProfilingPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Activity size={19} color="#be123c" /> Profiling &amp; Anomaly Detection
+            <Activity size={19} color="#c0267a" /> Profiling &amp; Anomaly Detection
           </h1>
           <p className="page-subtitle">Inspect column completeness, uniqueness, value distributions, patterns, and suspicious outlier/placeholder rows.</p>
         </div>
@@ -43,7 +43,7 @@ export function CdqProfilingPage() {
             <div className="kpi-box"><span className="kpi-label">Total Rows</span><span className="kpi-value">{profile.rowCount}</span></div>
             <div className="kpi-box"><span className="kpi-label">Columns</span><span className="kpi-value">{profile.columnCount}</span></div>
             <div className="kpi-box"><span className="kpi-label">Avg Completeness</span><span className="kpi-value">{profile.overallCompleteness}%</span></div>
-            <div className="kpi-box"><span className="kpi-label">Suspicious Rows</span><span className="kpi-value" style={{ color: profile.anomalies.length > 0 ? '#b91c1c' : '#15803d' }}>{profile.anomalies.length}</span></div>
+            <div className="kpi-box"><span className="kpi-label">Suspicious Rows</span><span className="kpi-value" style={{ color: profile.anomalies.length > 0 ? '#9d174d' : '#4d7c0f' }}>{profile.anomalies.length}</span></div>
           </div>
 
           <div className="panel">
@@ -74,7 +74,7 @@ export function CdqProfilingPage() {
 
           <div className="panel">
             <div className="panel-header">
-              <span className="panel-title"><AlertTriangle size={14} color="#b91c1c" /> Suspicious &amp; Anomalous Rows ({profile.anomalies.length})</span>
+              <span className="panel-title"><AlertTriangle size={14} color="#9d174d" /> Suspicious &amp; Anomalous Rows ({profile.anomalies.length})</span>
             </div>
             <div className="panel-body flush">
               {profile.anomalies.length === 0 ? (

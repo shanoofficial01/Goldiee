@@ -10,7 +10,7 @@ export function CdgcGlossaryPage() {
   const [domainFilter, setDomainFilter] = useState<string>('all');
   const [editingTerm, setEditingTerm] = useState<GlossaryTerm | null>(null);
   const [domOpen, setDomOpen] = useState(false);
-  const [newDom, setNewDom] = useState<GovernanceDomain>({ id: '', name: '', code: '', description: '', color: '#0f766e' });
+  const [newDom, setNewDom] = useState<GovernanceDomain>({ id: '', name: '', code: '', description: '', color: '#6440a2' });
 
   if (!workspace) return null;
 
@@ -40,7 +40,7 @@ export function CdgcGlossaryPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <FolderKanban size={19} color="#0f766e" /> Business Glossary &amp; Domains
+            <FolderKanban size={19} color="#4d7c0f" /> Business Glossary &amp; Domains
           </h1>
           <p className="page-subtitle">Define authoritative business terminology, synonyms, and bind terms to cataloged tables and MDM attributes.</p>
         </div>
@@ -180,7 +180,7 @@ export function CdgcGlossaryPage() {
               onClick={() => {
                 if (newDom.name.trim()) {
                   upsertDomain({ ...newDom, id: makeId('dom'), code: (newDom.code || newDom.name.slice(0, 3)).toUpperCase() });
-                  setNewDom({ id: '', name: '', code: '', description: '', color: '#0f766e' });
+                  setNewDom({ id: '', name: '', code: '', description: '', color: '#6440a2' });
                   setDomOpen(false);
                 }
               }}

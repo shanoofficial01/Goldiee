@@ -1,59 +1,65 @@
 :root {
-  /* Warm Paper & Tactile Neutrals */
-  --bg-topbar: #18181b;
-  --bg-topbar-hover: #27272a;
-  --bg-rail: #ffffff;
-  --bg-canvas: #f6f4ef;
+  /* Royal Grape, Orchid, Acid Lime & Butter Cream Palette */
+  --bg-topbar: #52318e;
+  --bg-topbar-hover: #6943ac;
+  --bg-rail: #fefff5;
+  --bg-canvas: #f5f0fc;
   --bg-surface: #ffffff;
-  --bg-surface-alt: #f3f1eb;
-  --bg-surface-subtle: #faf9f6;
+  --bg-surface-alt: #f4eefc;
+  --bg-surface-subtle: #fcfde9;
 
-  --border-subtle: #e7e3da;
-  --border-default: #d8d2c5;
-  --border-strong: #bfb7a6;
-  --border-topbar: #2c2c31;
+  --border-subtle: #e4d8f4;
+  --border-default: #d2bfe9;
+  --border-strong: #aa76cb;
+  --border-topbar: #3b1e6e;
 
-  --text-primary: #18181b;
-  --text-secondary: #3f3f46;
-  --text-muted: #6b6b76;
-  --text-subtle: #9696a0;
-  --text-inverse: #fafaf9;
-  --text-inverse-muted: #a1a1aa;
+  --text-primary: #2d1754;
+  --text-secondary: #503a72;
+  --text-muted: #705c8e;
+  --text-subtle: #9280ad;
+  --text-inverse: #ffffd4;
+  --text-inverse-muted: #e4d3f9;
 
-  /* Vibrant Playground Studio Accents */
-  --accent-gold: #d97706;
-  --accent-gold-hover: #b45309;
-  --accent-gold-soft: #fef3c7;
-  --accent-gold-bright: #f59e0b;
+  /* Signature Poster-Pop Accents */
+  --accent-gold: #ccec1c;
+  --accent-gold-hover: #d8f630;
+  --accent-gold-soft: #f4fbc6;
+  --accent-gold-bright: #cfed13;
+  --accent-gold-ink: #2d1754;
 
-  --accent-mdm: #2563eb;
-  --accent-mdm-soft: #dbeafe;
-  --accent-cdgc: #059669;
-  --accent-cdgc-soft: #d1fae5;
-  --accent-cdi: #ea580c;
-  --accent-cdi-soft: #ffedd5;
-  --accent-cdq: #e11d48;
-  --accent-cdq-soft: #ffe4e6;
-  --accent-data: #0284c7;
-  --accent-data-soft: #e0f2fe;
+  --accent-grape: #6440a2;
+  --accent-orchid: #aa76cb;
+  --accent-cream: #ffffd4;
+
+  /* Harmonized Module Accents */
+  --accent-mdm: #6440a2;
+  --accent-mdm-soft: #efe6fa;
+  --accent-cdgc: #4d7c0f;
+  --accent-cdgc-soft: #effbc2;
+  --accent-cdi: #8e4ec6;
+  --accent-cdi-soft: #f4e9fc;
+  --accent-cdq: #c0267a;
+  --accent-cdq-soft: #fce6f2;
+  --accent-data: #4c359b;
+  --accent-data-soft: #ece8fc;
 
   /* Semantic Status */
-  --status-success: #047857;
-  --status-success-bg: #ecfdf5;
-  --status-success-border: #a7f3d0;
-  --status-warn: #b45309;
-  --status-warn-bg: #fffbeb;
-  --status-warn-border: #fcd34d;
-  --status-error: #be123c;
-  --status-error-bg: #fff1f2;
-  --status-error-border: #fecdd3;
-  --status-info: #1d4ed8;
-  --status-info-bg: #eff6ff;
-  --status-info-border: #bfdbfe;
+  --status-success: #3f6212;
+  --status-success-bg: #f4fbc6;
+  --status-success-border: #bee03a;
+  --status-warn: #854d0e;
+  --status-warn-bg: #ffffd4;
+  --status-warn-border: #e7dc6e;
+  --status-error: #9d174d;
+  --status-error-bg: #fdf2f8;
+  --status-error-border: #f5b6d8;
+  --status-info: #52318e;
+  --status-info-bg: #f2eafb;
+  --status-info-border: #d2b9ef;
 
-  /* Typography */
-  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Editorial Typography */
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Dimensions */
@@ -62,16 +68,16 @@
   --rail-collapsed: 60px;
 
   /* Radii */
-  --radius-xs: 5px;
-  --radius-sm: 7px;
-  --radius-md: 11px;
-  --radius-lg: 15px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 
-  /* Tactile Elevation */
-  --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
-  --shadow-sm: 0 2px 6px rgba(24, 24, 27, 0.05), 0 1px 2px rgba(24, 24, 27, 0.03);
-  --shadow-md: 0 10px 26px rgba(24, 24, 27, 0.08), 0 3px 8px rgba(24, 24, 27, 0.04);
-  --shadow-lg: 0 22px 48px rgba(24, 24, 27, 0.16), 0 6px 16px rgba(24, 24, 27, 0.08);
+  /* Tactile Plum-Tinted Elevation */
+  --shadow-xs: 0 2px 0 rgba(100, 64, 162, 0.08);
+  --shadow-sm: 0 3px 0 rgba(100, 64, 162, 0.1), 0 6px 14px rgba(72, 39, 128, 0.06);
+  --shadow-md: 0 4px 0 rgba(100, 64, 162, 0.16), 0 12px 26px rgba(72, 39, 128, 0.11);
+  --shadow-lg: 0 18px 46px rgba(45, 23, 84, 0.24), 0 4px 14px rgba(45, 23, 84, 0.12);
 }
 
 *,
@@ -137,9 +143,9 @@ a:hover {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d0c9bc;
+  background: #ceb8e8;
   border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b5ac9c;
+  background: #aa76cb;
 }

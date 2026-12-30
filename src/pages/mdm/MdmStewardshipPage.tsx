@@ -24,7 +24,7 @@ export function MdmStewardshipPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <ClipboardCheck size={19} color="#1d4ed8" /> Workflows, Stewardship &amp; Audit Log
+            <ClipboardCheck size={19} color="#6440a2" /> Workflows, Stewardship &amp; Audit Log
           </h1>
           <p className="page-subtitle">Triage false-merge alerts, match approvals, trust-downgrade reviews, and inspect the unified activity trail.</p>
         </div>

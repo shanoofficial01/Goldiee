@@ -60,23 +60,23 @@ function detectModule(pathname: string): ModuleId {
 }
 
 const MODULE_META: Record<ModuleId, { label: string; short: string; color: string; soft: string; ink: string }> = {
-  hub: { label: 'Playground Hub', short: 'Hub', color: '#d97706', soft: '#fef3c7', ink: '#92400e' },
-  guide: { label: 'Practice Guide', short: 'Guide', color: '#d97706', soft: '#fef3c7', ink: '#92400e' },
-  data: { label: 'CSV & SQL Lab', short: 'Data', color: '#0284c7', soft: '#e0f2fe', ink: '#075985' },
-  mdm: { label: 'MDM Studio', short: 'MDM', color: '#2563eb', soft: '#dbeafe', ink: '#1e40af' },
-  cdgc: { label: 'CDGC Catalog', short: 'CDGC', color: '#059669', soft: '#d1fae5', ink: '#065f46' },
-  cdi: { label: 'CDI Pipelines', short: 'CDI', color: '#ea580c', soft: '#ffedd5', ink: '#9a3412' },
-  cdq: { label: 'CDQ Quality', short: 'CDQ', color: '#e11d48', soft: '#ffe4e6', ink: '#9f1239' },
+  hub: { label: 'Playground Hub', short: 'Hub', color: '#6440a2', soft: '#e9fa82', ink: '#2d1754' },
+  guide: { label: 'Practice Guide', short: 'Guide', color: '#6440a2', soft: '#ffffd4', ink: '#2d1754' },
+  data: { label: 'CSV & SQL Lab', short: 'Data', color: '#4c359b', soft: '#ece8fc', ink: '#38237a' },
+  mdm: { label: 'MDM Studio', short: 'MDM', color: '#6440a2', soft: '#efe6fa', ink: '#482780' },
+  cdgc: { label: 'CDGC Catalog', short: 'CDGC', color: '#4d7c0f', soft: '#eefbc2', ink: '#2d1754' },
+  cdi: { label: 'CDI Pipelines', short: 'CDI', color: '#8e4ec6', soft: '#f4e9fc', ink: '#5e288f' },
+  cdq: { label: 'CDQ Quality', short: 'CDQ', color: '#c0267a', soft: '#fce6f2', ink: '#8e1858' },
 };
 
 const STUDIO_TABS: { id: ModuleId; label: string; to: string; color: string }[] = [
-  { id: 'hub', label: 'Hub', to: '/', color: '#f59e0b' },
-  { id: 'guide', label: 'Guide', to: '/guide', color: '#fbbf24' },
-  { id: 'data', label: 'Data', to: '/data/tables', color: '#38bdf8' },
-  { id: 'mdm', label: 'MDM', to: '/mdm/entities', color: '#60a5fa' },
-  { id: 'cdgc', label: 'CDGC', to: '/cdgc/explorer', color: '#34d399' },
-  { id: 'cdi', label: 'CDI', to: '/cdi/mappings', color: '#fb923c' },
-  { id: 'cdq', label: 'CDQ', to: '/cdq/rules', color: '#fb7185' },
+  { id: 'hub', label: 'Hub', to: '/', color: '#ccec1c' },
+  { id: 'guide', label: 'Guide', to: '/guide', color: '#ffffd4' },
+  { id: 'data', label: 'Data', to: '/data/tables', color: '#c4b5fd' },
+  { id: 'mdm', label: 'MDM', to: '/mdm/entities', color: '#d8b4fe' },
+  { id: 'cdgc', label: 'CDGC', to: '/cdgc/explorer', color: '#bef264' },
+  { id: 'cdi', label: 'CDI', to: '/cdi/mappings', color: '#e879f9' },
+  { id: 'cdq', label: 'CDQ', to: '/cdq/rules', color: '#f472b6' },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -267,10 +267,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <Link to="/" className="brand-mark">
             <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <rect width="32" height="32" rx="8" fill="#27272a" />
-              <path d="M16 5L26 10.75V21.25L16 27L6 21.25V10.75L16 5Z" fill="#f59e0b" fillOpacity="0.22" stroke="#fbbf24" strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M16 9.5L22 13V19L16 22.5L10 19V13L16 9.5Z" fill="#fbbf24" />
-              <circle cx="16" cy="16" r="2.2" fill="#18181b" />
+              <rect width="32" height="32" rx="8" fill="#3b1e6e" />
+              <path d="M16 5L26 10.75V21.25L16 27L6 21.25V10.75L16 5Z" fill="#ccec1c" fillOpacity="0.28" stroke="#ccec1c" strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M16 9.5L22 13V19L16 22.5L10 19V13L16 9.5Z" fill="#ffffd4" />
+              <circle cx="16" cy="16" r="2.2" fill="#2d1754" />
             </svg>
             <span>Goldiee</span>
           </Link>
@@ -402,14 +402,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link to="/guide" className="rail-quest-box">
               <div className="flex-between" style={{ fontSize: 11.5, fontWeight: 700 }}>
                 <span className="flex-row" style={{ gap: 5 }}>
-                  <Sparkles size={13} color="#d97706" /> Practice Quests
+                  <Sparkles size={13} color="#ccec1c" /> Practice Quests
                 </span>
                 <span className="mono">{completedQuests}/{quests.length}</span>
               </div>
-              <div className="meter-bar" style={{ background: 'rgba(180, 83, 9, 0.16)' }}>
-                <div className="meter-fill" style={{ width: `${questPct}%`, background: '#d97706' }} />
+              <div className="meter-bar" style={{ background: 'rgba(255, 255, 212, 0.22)' }}>
+                <div className="meter-fill" style={{ width: `${questPct}%`, background: '#ccec1c' }} />
               </div>
-              <div style={{ fontSize: 10.5, color: '#92400e' }}>
+              <div style={{ fontSize: 10.5, color: '#e9fa82' }}>
                 {completedQuests === quests.length ? 'All quests mastered!' : 'Open User Manual →'}
               </div>
             </Link>

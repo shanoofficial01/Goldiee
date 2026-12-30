@@ -26,7 +26,7 @@ export function CdiConnectionsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <PlugZap size={19} color="#c2410c" /> Connections &amp; Source Profiles
+            <PlugZap size={19} color="#8e4ec6" /> Connections &amp; Source Profiles
           </h1>
           <p className="page-subtitle">Manage local CSV database connections and enterprise connector profiles feeding CDI mappings.</p>
         </div>

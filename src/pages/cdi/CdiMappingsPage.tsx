@@ -9,14 +9,14 @@ import { StatusBadge } from '../../components/ui';
 import { DataTable, type DataTableColumn } from '../../components/DataTable';
 
 const NODE_COLORS: Record<MappingNodeType, string> = {
-  source: '#475569',
-  expression: '#c2410c',
-  filter: '#0369a1',
-  lookup: '#0f766e',
-  joiner: '#7c2d12',
-  router: '#b45309',
-  cdq_check: '#be123c',
-  target: '#15803d',
+  source: '#4c359b',
+  expression: '#8e4ec6',
+  filter: '#6440a2',
+  lookup: '#4d7c0f',
+  joiner: '#7e3af2',
+  router: '#a855f7',
+  cdq_check: '#c0267a',
+  target: '#3f6212',
 };
 
 const NODE_W = 162;
@@ -153,7 +153,7 @@ export function CdiMappingsPage() {
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <Workflow size={19} color="#c2410c" /> Visual Mapping Designer
+            <Workflow size={19} color="#8e4ec6" /> Visual Mapping Designer
           </h1>
           <p className="page-subtitle">Drag stages, configure field expressions with $$ parameters, preview intermediate rows, and load curated targets or MDM XREFs.</p>
         </div>
@@ -213,7 +213,7 @@ export function CdiMappingsPage() {
               <svg className="dag-svg-layer" width={canvasW} height={280}>
                 <defs>
                   <marker id="cdi-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                    <path d="M0,0 L8,3 L0,6 Z" fill="#64748b" />
+                    <path d="M0,0 L8,3 L0,6 Z" fill="#8c6db8" />
                   </marker>
                 </defs>
                 {draft.edges.map((e) => {
@@ -230,7 +230,7 @@ export function CdiMappingsPage() {
                       key={e.id}
                       d={`M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`}
                       fill="none"
-                      stroke="#64748b"
+                      stroke="#8c6db8"
                       strokeWidth="2"
                       markerEnd="url(#cdi-arrow)"
                     />
@@ -532,7 +532,7 @@ export function CdiMappingsPage() {
       ) : (
         <div className="panel">
           <div className="empty-state">
-            <div className="empty-icon-circle" style={{ background: '#ffedd5', color: '#ea580c' }}>
+            <div className="empty-icon-circle" style={{ background: '#f4e9fc', color: '#8e4ec6' }}>
               <Workflow size={24} />
             </div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>

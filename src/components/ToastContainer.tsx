@@ -9,13 +9,13 @@ export function ToastContainer() {
   const iconFor = (level: string): React.ReactNode => {
     switch (level) {
       case 'success':
-        return <CheckCircle2 size={16} color="#4ade80" />;
+        return <CheckCircle2 size={16} color="#ccec1c" />;
       case 'warning':
-        return <AlertTriangle size={16} color="#fbbf24" />;
+        return <AlertTriangle size={16} color="#ffffd4" />;
       case 'error':
-        return <XCircle size={16} color="#f87171" />;
+        return <XCircle size={16} color="#f472b6" />;
       default:
-        return <Info size={16} color="#60a5fa" />;
+        return <Info size={16} color="#d8b4fe" />;
     }
   };
 
@@ -30,7 +30,7 @@ export function ToastContainer() {
           </div>
           <button
             onClick={() => dismissToast(t.id)}
-            style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0 }}
+            style={{ background: 'none', border: 'none', color: '#cdb8ea', cursor: 'pointer', padding: 0 }}
             aria-label="Dismiss notification"
           >
             <X size={14} />
