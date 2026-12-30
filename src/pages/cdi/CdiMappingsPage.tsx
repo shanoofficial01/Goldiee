@@ -19,7 +19,7 @@ const NODE_COLORS: Record<MappingNodeType, string> = {
   target: '#15803d',
 };
 
-const NODE_W = 158;
+const NODE_W = 162;
 const NODE_H = 68;
 
 export function CdiMappingsPage() {
@@ -301,6 +301,49 @@ export function CdiMappingsPage() {
                       </button>
                     </div>
 
+                    {/* Edge Wiring Controls for From-Scratch Pipelines */}
+                    <div className="flex-row flex-wrap" style={{ gap: 8, padding: '8px 10px', background: 'var(--bg-surface-subtle)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                      <span className="text-xs fw-600 muted">Connect Output →</span>
+                      <select
+                        className="select"
+                        style={{ width: 210, height: 26 }}
+                        defaultValue=""
+                        onChange={(e) => {
+                          const targetId = e.target.value;
+                          if (!targetId || !draft || !activeNode) return;
+                          const exists = draft.edges.some((ed) => ed.sourceNodeId === activeNode.id && ed.targetNodeId === targetId);
+                          if (!exists) {
+                            setDraft({ ...draft, edges: [...draft.edges, { id: makeId('e'), sourceNodeId: activeNode.id, targetNodeId: targetId }] });
+                          }
+                          e.target.value = '';
+                        }}
+                      >
+                        <option value="">Choose target stage…</option>
+                        {draft.nodes
+                          .filter((n) => n.id !== activeNode.id && !draft.edges.some((ed) => ed.sourceNodeId === activeNode.id && ed.targetNodeId === n.id))
+                          .map((n) => (
+                            <option key={n.id} value={n.id}>{n.label} ({n.type})</option>
+                          ))}
+                      </select>
+                      {draft.edges
+                        .filter((ed) => ed.sourceNodeId === activeNode.id)
+                        .map((ed) => {
+                          const tgt = draft.nodes.find((n) => n.id === ed.targetNodeId);
+                          return (
+                            <button
+                              key={ed.id}
+                              type="button"
+                              className="badge badge-orange"
+                              style={{ cursor: 'pointer' }}
+                              title="Click to remove connection"
+                              onClick={() => setDraft({ ...draft, edges: draft.edges.filter((x) => x.id !== ed.id) })}
+                            >
+                              → {tgt?.label ?? ed.targetNodeId} ×
+                            </button>
+                          );
+                        })}
+                    </div>
+
                     {activeNode.type === 'source' && (
                       <div className="field" style={{ maxWidth: 320 }}>
                         <label>Source CSV Table</label>
@@ -487,7 +530,22 @@ export function CdiMappingsPage() {
           </div>
         </>
       ) : (
-        <div className="panel"><div className="empty-state">Create a mapping to start designing pipelines.</div></div>
+        <div className="panel">
+          <div className="empty-state">
+            <div className="empty-icon-circle" style={{ background: '#ffedd5', color: '#ea580c' }}>
+              <Workflow size={24} />
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>
+              No Pipelines Yet — Build Your First Mapping!
+            </div>
+            <p className="text-xs muted" style={{ maxWidth: 460 }}>
+              Create a visual pipeline to wire CSV sources through Expressions, Filters, Lookups, Joiners, Routers, and CDQ checks into curated tables or MDM XREFs.
+            </p>
+            <button className="btn btn-cdi btn-sm" onClick={createNewMapping}>
+              <Plus size={13} /> Create First Mapping
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, History, Layers, RotateCcw, Scissors, ShieldCheck, Split } from 'lucide-react';
 import { useWorkspace } from '../../state/WorkspaceContext';
 import { previewUnmerge } from '../../engine/mdmEngine';
@@ -160,6 +160,32 @@ export function MdmGoldenRecordsPage() {
         </div>
       </div>
 
+      {workspace.mdm.goldenRecords.length === 0 ? (
+        <div className="panel">
+          <div className="empty-state">
+            <div className="empty-icon-circle" style={{ background: '#dbeafe', color: '#2563eb' }}>
+              <Layers size={24} />
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>
+              No Golden Records Yet — Let&apos;s Build Some!
+            </div>
+            <p className="text-xs muted" style={{ maxWidth: 480 }}>
+              Start by creating an MDM Entity (like <code>Supplier</code>), registering a Source System, and clicking <strong>Ingest CSV Table → MDM</strong> in Sources &amp; Ingest. Then match, merge, and practice safe unmerge recovery right here!
+            </p>
+            <div className="flex-row flex-wrap" style={{ justifyContent: 'center' }}>
+              <Link to="/mdm/entities" className="btn btn-primary btn-sm">
+                1. Create Entity
+              </Link>
+              <Link to="/mdm/sources" className="btn btn-sm">
+                2. Register Source &amp; Ingest
+              </Link>
+              <Link to="/guide" className="btn btn-sm">
+                Read MDM Guide
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
       <div className="split-wide-right">
         {/* Left List Pane */}
         <div className="panel">
@@ -270,13 +296,13 @@ export function MdmGoldenRecordsPage() {
 
               <div className="tabs">
                 <button className={`tab-btn${detailTab === 'record' ? ' active' : ''}`} onClick={() => setDetailTab('record')}>
-                  Golden Record (Layout)
+                  Golden Record
                 </button>
                 <button className={`tab-btn${detailTab === 'crosswalks' ? ' active' : ''}`} onClick={() => setDetailTab('crosswalks')}>
-                  Crosswalks &amp; Provenance ({clusterXrefs.length})
+                  Crosswalks ({clusterXrefs.length})
                 </button>
                 <button className={`tab-btn${detailTab === 'history' ? ' active' : ''}`} onClick={() => setDetailTab('history')}>
-                  <History size={13} /> Merge Audit &amp; Unmerge Recovery ({mergeEvents.length + unmergeEvents.length})
+                  <History size={13} /> Audit &amp; Unmerge ({mergeEvents.length + unmergeEvents.length})
                 </button>
               </div>
 
@@ -479,6 +505,7 @@ export function MdmGoldenRecordsPage() {
           <div className="panel"><div className="empty-state">Select a golden record to inspect.</div></div>
         )}
       </div>
+      )}
 
       {/* First-Class Unmerge & False-Merge Recovery Modal */}
       <Modal

@@ -1,17 +1,20 @@
-/* Interactive DAG Canvas for CDI Mapping Designer & CDGC Lineage */
+/* Tactile Dot-Paper Canvas for CDI Mapping Designer & CDGC Lineage */
 .dag-viewport {
   position: relative;
   width: 100%;
   overflow: auto;
-  background: #f5f7fa;
-  border: 1px solid var(--border-subtle);
+  background-color: #faf9f6;
+  background-image: radial-gradient(#d6d0c4 1.1px, transparent 1.1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  min-height: 340px;
+  min-height: 320px;
+  box-shadow: inset 0 1px 3px rgba(24, 24, 27, 0.04);
 }
 
 .dag-canvas {
   position: relative;
-  min-height: 340px;
+  min-height: 320px;
   transform-origin: 0 0;
 }
 
@@ -23,53 +26,54 @@
 
 .dag-node {
   position: absolute;
-  width: 168px;
+  width: 162px;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xs);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   user-select: none;
-  transition: box-shadow 0.12s, border-color 0.12s, opacity 0.15s;
+  transition: box-shadow 0.14s, border-color 0.14s, opacity 0.15s, transform 0.12s;
+  overflow: hidden;
 }
 .dag-node:hover {
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 .dag-node.selected {
-  border-color: var(--accent-mdm);
-  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18), var(--shadow-sm);
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.25), var(--shadow-md);
 }
 .dag-node.dimmed {
-  opacity: 0.3;
+  opacity: 0.28;
 }
 .dag-node.highlighted {
   border-color: #d97706;
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25), var(--shadow-sm);
+  box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.3), var(--shadow-md);
 }
 
 .dag-node-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 8px;
+  padding: 5px 9px;
   border-bottom: 1px solid var(--border-subtle);
-  border-top-left-radius: var(--radius-md);
-  border-top-right-radius: var(--radius-md);
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   background: var(--bg-surface-subtle);
 }
 
 .dag-node-body {
-  padding: 7px 9px 9px;
+  padding: 7px 10px 9px;
 }
 
 .dag-node-title {
+  font-family: var(--font-display);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -90,23 +94,27 @@
 .dag-stage-header {
   position: absolute;
   top: 10px;
-  width: 190px;
+  width: 156px;
+  font-family: var(--font-display);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
-  padding-bottom: 6px;
-  border-bottom: 1px dashed var(--border-default);
+  color: var(--text-secondary);
+  padding: 4px 8px 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  text-align: center;
 }
 
 .port-dot {
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid #64748b;
+  border: 2.5px solid #d97706;
   top: 50%;
   transform: translateY(-50%);
 }

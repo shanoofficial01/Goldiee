@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Download, RotateCcw, Upload } from 'lucide-react';
+import { Download, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useWorkspace } from '../state/WorkspaceContext';
 import { downloadBlob } from '../engine/utils';
 import type { GoldieeSnapshotFile } from '../types/goldiee';
@@ -15,6 +15,7 @@ export function SnapshotModal() {
     exportSqliteBytes,
     importSqliteFile,
     resetActiveProject,
+    clearAllAndStartFresh,
     notify,
   } = useWorkspace();
 
@@ -28,7 +29,7 @@ export function SnapshotModal() {
     const snap = buildJsonSnapshot();
     if (!snap) return;
     downloadBlob(JSON.stringify(snap, null, 2), `${workspace.meta.code.toLowerCase()}.goldiee.json`, 'application/json');
-    notify('success', 'Exported JSON snapshot', 'Includes workspace metadata and relational database.');
+    notify('success', 'Exported JSON snapshot', 'Includes all workspace metadata and SQLite tables.');
   };
 
   const handleExportSqlite = () => {
@@ -81,22 +82,32 @@ export function SnapshotModal() {
     }
   };
 
+  const handleWipeAll = async () => {
+    setBusy(true);
+    try {
+      await clearAllAndStartFresh();
+      setSnapshotModalOpen(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Modal
       open={snapshotModalOpen}
       onClose={() => setSnapshotModalOpen(false)}
       maxWidth={560}
-      title="Project Snapshots & Persistence"
+      title="Snapshots & Fresh Start"
       subtitle={`Workspace: ${workspace.meta.name} (${workspace.meta.code})`}
     >
       <div className="stack-md">
         <div className="panel">
           <div className="panel-header">
-            <span className="panel-title">Full Project Snapshot (JSON)</span>
+            <span className="panel-title">Save / Load Project Snapshot (JSON)</span>
           </div>
           <div className="panel-body stack-sm">
             <p className="text-xs muted">
-              Exports all MDM models, golden records, unmerge audit history, CDGC catalog/glossary, CDI pipelines, CDQ rules, and embedded relational tables as a repeatable snapshot file.
+              Save everything you built — tables, rules, pipelines, entities, golden records, glossary, and lineage — as a portable snapshot file you can reload anytime.
             </p>
             <div className="flex-row">
               <button className="btn btn-primary btn-sm" onClick={handleExportJson} disabled={busy}>
@@ -112,11 +123,11 @@ export function SnapshotModal() {
 
         <div className="panel">
           <div className="panel-header">
-            <span className="panel-title">Relational Database Export (SQLite)</span>
+            <span className="panel-title">SQLite Database File</span>
           </div>
           <div className="panel-body stack-sm">
             <p className="text-xs muted">
-              Download or replace the underlying CSV-backed database tables directly as a standard `.sqlite` binary file.
+              Export or replace your workspace's CSV-backed relational database directly as a standard `.sqlite` binary.
             </p>
             <div className="flex-row">
               <button className="btn btn-sm" onClick={handleExportSqlite} disabled={busy}>
@@ -132,13 +143,25 @@ export function SnapshotModal() {
 
         <div className="banner banner-warn">
           <div style={{ flex: 1 }}>
-            <div className="fw-600">Reset Lab Workspace</div>
+            <div className="fw-600">Clear Active Workspace</div>
             <div className="text-xs" style={{ marginTop: 2 }}>
-              Restore "{workspace.meta.name}" to its clean seeded state, including the default false-merge scenario and sample tables.
+              Deletes all tables, rules, matches, entities, and mappings in "{workspace.meta.name}" so it returns to a clean blank slate.
             </div>
           </div>
           <button className="btn btn-sm btn-danger-outline" onClick={handleReset} disabled={busy}>
-            <RotateCcw size={13} /> Reset Seed Data
+            <RotateCcw size={13} /> Clear &amp; Reset
+          </button>
+        </div>
+
+        <div className="banner banner-error">
+          <div style={{ flex: 1 }}>
+            <div className="fw-600">Wipe All Projects &amp; Start Fresh</div>
+            <div className="text-xs" style={{ marginTop: 2 }}>
+              Removes every project stored locally and creates one clean blank playground.
+            </div>
+          </div>
+          <button className="btn btn-sm btn-danger" onClick={handleWipeAll} disabled={busy}>
+            <Trash2 size={13} /> Wipe All
           </button>
         </div>
       </div>

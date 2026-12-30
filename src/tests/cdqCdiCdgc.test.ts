@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildLineageGraph, runClassificationScan, syncCatalogAssets, traceColumnLineage } from '../engine/cdgcEngine';
 import { executeMapping, runTaskflowPlan } from '../engine/cdiEngine';
 import { evaluateCdqRule, profileTable } from '../engine/cdqEngine';
-import { buildVendorCustomer360Seed } from '../engine/seedData';
+import { buildVendorCustomer360Seed } from './testFixtures';
 import { createDatabase, tableExists } from '../engine/sqliteEngine';
 
 describe('CDQ, CDI & CDGC cross-module engines', () => {

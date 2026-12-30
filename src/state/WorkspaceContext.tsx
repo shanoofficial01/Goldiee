@@ -18,8 +18,8 @@ import {
   resolveGoldenRecord,
   rollbackUnmerge as engineRollbackUnmerge,
 } from '../engine/mdmEngine';
-import { buildBlankProjectSeed, buildRetailProductHubSeed, buildVendorCustomer360Seed } from '../engine/seedData';
-import { createDatabase, type Database, exportDatabaseBytes, runSqlQuery } from '../engine/sqliteEngine';
+import { buildBlankProjectSeed } from '../engine/seedData';
+import { createDatabase, type Database, exportDatabaseBytes, getTableRows, runSqlQuery } from '../engine/sqliteEngine';
 import { IndexedDbStorageAdapter } from '../engine/storage/indexedDbAdapter';
 import { base64ToBytes, bytesToBase64, makeId, nowIso } from '../engine/utils';
 import type {
@@ -51,6 +51,7 @@ import type {
   SurvivorshipRule,
   TableFilterCondition,
   TrustDowngradeBinding,
+  XrefRecord,
 } from '../types/goldiee';
 
 export interface ToastItem {
@@ -79,9 +80,10 @@ interface WorkspaceContextValue {
 
   // Project lifecycle
   switchProject: (projectId: string) => Promise<void>;
-  createProject: (input: { name: string; code: string; domain: string; description: string; owner: string; template: ProjectMeta['template'] }) => Promise<void>;
+  createProject: (input: { name: string; code: string; domain: string; description: string; owner: string }) => Promise<void>;
   deleteProject: (projectId: string) => Promise<void>;
   resetActiveProject: () => Promise<void>;
+  clearAllAndStartFresh: () => Promise<void>;
   buildJsonSnapshot: () => GoldieeSnapshotFile | null;
   importJsonSnapshot: (snapshot: GoldieeSnapshotFile) => Promise<void>;
   exportSqliteBytes: () => Uint8Array | null;
@@ -99,6 +101,8 @@ interface WorkspaceContextValue {
   deleteEntity: (entityId: string) => void;
   updatePageLayout: (entityId: string, layout: PageLayoutConfig) => void;
   upsertSourceSystem: (source: SourceSystem) => void;
+  deleteSourceSystem: (sourceId: string) => void;
+  ingestCsvTableToMdm: (tableName: string, entityId: string, sourceSystemId: string, sourceKeyColumn: string) => number;
   reorderSourceSystems: (orderedIds: string[]) => void;
   upsertSurvivorshipRule: (rule: SurvivorshipRule) => void;
   updateTrustDowngradeBinding: (binding: TrustDowngradeBinding) => void;
@@ -242,25 +246,34 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         const storage = storageRef.current;
         const idx = await storage.getProjectIndex();
         if (idx.projects.length === 0) {
-          const p1 = await buildVendorCustomer360Seed();
-          const p2 = await buildRetailProductHubSeed();
-          await storage.saveWorkspace(p1.workspace.meta.id, p1.workspace);
-          await storage.saveSqliteBytes(p1.workspace.meta.id, p1.sqliteBytes);
-          await storage.saveWorkspace(p2.workspace.meta.id, p2.workspace);
-          await storage.saveSqliteBytes(p2.workspace.meta.id, p2.sqliteBytes);
-          const allMetas = [p1.workspace.meta, p2.workspace.meta];
-          await storage.saveProjectIndex({ activeProjectId: p1.workspace.meta.id, projects: allMetas });
+          const ts = nowIso();
+          const blankMeta: ProjectMeta = {
+            id: 'proj_playground_1',
+            name: 'My Goldiee Playground',
+            code: 'PLAY',
+            domain: 'Data Engineering Lab',
+            description: 'Clean workspace ready for your CSV tables, quality rules, pipelines, master entities, and governance.',
+            owner: 'Builder',
+            template: 'blank',
+            createdAt: ts,
+            updatedAt: ts,
+          };
+          const blank = await buildBlankProjectSeed(blankMeta);
+          await storage.saveWorkspace(blank.workspace.meta.id, blank.workspace);
+          await storage.saveSqliteBytes(blank.workspace.meta.id, blank.sqliteBytes);
+          const allMetas = [blank.workspace.meta];
+          await storage.saveProjectIndex({ activeProjectId: blank.workspace.meta.id, projects: allMetas });
 
-          const db = await createDatabase(p1.sqliteBytes);
+          const db = await createDatabase(blank.sqliteBytes);
           if (cancelled) {
             db.close();
             return;
           }
           dbRef.current = db;
-          wsRef.current = p1.workspace;
+          wsRef.current = blank.workspace;
           projectsRef.current = allMetas;
           setProjects(allMetas);
-          setWorkspace(p1.workspace);
+          setWorkspace(blank.workspace);
           setDbVersion(1);
           setReady(true);
           return;
@@ -270,7 +283,19 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         let ws = await storage.getWorkspace(activeId);
         let bytes = await storage.getSqliteBytes(activeId);
         if (!ws) {
-          const rebuilt = activeId === 'proj_retail_hub' ? await buildRetailProductHubSeed() : await buildVendorCustomer360Seed();
+          const ts = nowIso();
+          const fallbackMeta = idx.projects.find((p) => p.id === activeId) ?? {
+            id: activeId,
+            name: 'My Goldiee Playground',
+            code: 'PLAY',
+            domain: 'Data Engineering Lab',
+            description: 'Clean workspace ready to practice from scratch.',
+            owner: 'Builder',
+            template: 'blank' as const,
+            createdAt: ts,
+            updatedAt: ts,
+          };
+          const rebuilt = await buildBlankProjectSeed({ ...fallbackMeta, template: 'blank' });
           ws = rebuilt.workspace;
           bytes = rebuilt.sqliteBytes;
           await storage.saveWorkspace(ws.meta.id, ws);
@@ -332,26 +357,21 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [notify]);
 
   const createProject = useCallback(
-    async (input: { name: string; code: string; domain: string; description: string; owner: string; template: ProjectMeta['template'] }) => {
+    async (input: { name: string; code: string; domain: string; description: string; owner: string }) => {
       const id = makeId('proj');
       const ts = nowIso();
       const meta: ProjectMeta = {
         id,
         name: input.name.trim(),
         code: (input.code.trim() || input.name.slice(0, 4)).toUpperCase(),
-        domain: input.domain.trim() || 'Enterprise Data',
-        description: input.description.trim() || 'Shared Goldiee data workspace.',
-        owner: input.owner.trim() || 'Workspace Owner',
-        template: input.template,
+        domain: input.domain.trim() || 'Data Engineering Lab',
+        description: input.description.trim() || 'Clean Goldiee playground workspace.',
+        owner: input.owner.trim() || 'Builder',
+        template: 'blank',
         createdAt: ts,
         updatedAt: ts,
       };
-      const bundle =
-        input.template === 'vendor_customer_360'
-          ? await buildVendorCustomer360Seed(meta)
-          : input.template === 'retail_product_hub'
-          ? await buildRetailProductHubSeed(meta)
-          : await buildBlankProjectSeed(meta);
+      const bundle = await buildBlankProjectSeed(meta);
 
       await storageRef.current.saveWorkspace(id, bundle.workspace);
       await storageRef.current.saveSqliteBytes(id, bundle.sqliteBytes);
@@ -365,7 +385,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       wsRef.current = bundle.workspace;
       setWorkspace(bundle.workspace);
       setDbVersion((v) => v + 1);
-      notify('success', `Created project "${meta.name}"`, 'Ready across MDM, CDGC, CDI, and CDQ.');
+      notify('success', `Created blank project "${meta.name}"`, 'Ready to build from scratch across all modules.');
     },
     [notify]
   );
@@ -391,17 +411,45 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const resetActiveProject = useCallback(async () => {
     const curr = wsRef.current;
     if (!curr) return;
-    const bundle =
-      curr.meta.template === 'retail_product_hub'
-        ? await buildRetailProductHubSeed(curr.meta)
-        : curr.meta.template === 'blank'
-        ? await buildBlankProjectSeed(curr.meta)
-        : await buildVendorCustomer360Seed(curr.meta);
+    const bundle = await buildBlankProjectSeed({ ...curr.meta, template: 'blank' });
     if (dbRef.current) dbRef.current.close();
     dbRef.current = await createDatabase(bundle.sqliteBytes);
     await persistWorkspace(bundle.workspace, true);
-    notify('success', 'Workspace reset to seed state');
+    notify('success', 'Workspace cleared', 'All tables, rules, matches, and entities reset to blank slate.');
   }, [notify, persistWorkspace]);
+
+  const clearAllAndStartFresh = useCallback(async () => {
+    const storage = storageRef.current;
+    const oldIds = projectsRef.current.map((p) => p.id);
+    for (const id of oldIds) {
+      await storage.deleteProject(id);
+    }
+    const ts = nowIso();
+    const blankMeta: ProjectMeta = {
+      id: makeId('proj'),
+      name: 'My Goldiee Playground',
+      code: 'PLAY',
+      domain: 'Data Engineering Lab',
+      description: 'Clean workspace ready for your CSV tables, quality rules, pipelines, master entities, and governance.',
+      owner: 'Builder',
+      template: 'blank',
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    const bundle = await buildBlankProjectSeed(blankMeta);
+    await storage.saveWorkspace(blankMeta.id, bundle.workspace);
+    await storage.saveSqliteBytes(blankMeta.id, bundle.sqliteBytes);
+    const nextProjects = [bundle.workspace.meta];
+    projectsRef.current = nextProjects;
+    setProjects(nextProjects);
+    await storage.saveProjectIndex({ activeProjectId: blankMeta.id, projects: nextProjects });
+    if (dbRef.current) dbRef.current.close();
+    dbRef.current = await createDatabase(bundle.sqliteBytes);
+    wsRef.current = bundle.workspace;
+    setWorkspace(bundle.workspace);
+    setDbVersion((v) => v + 1);
+    notify('success', 'All projects wiped', 'Starting fresh in a clean blank playground.');
+  }, [notify]);
 
   const buildJsonSnapshot = useCallback((): GoldieeSnapshotFile | null => {
     if (!wsRef.current || !dbRef.current) return null;
@@ -528,17 +576,26 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const executeSql = useCallback((sql: string): SqlQueryResult => {
     if (!dbRef.current) return { columns: [], rows: [], rowCount: 0, truncated: false, elapsedMs: 0, error: 'Database not ready.' };
     const res = runSqlQuery(dbRef.current, sql);
-    // Refresh DB version in case user ran DDL/DML
-    if (!res.error && /^\s*(CREATE|DROP|ALTER|INSERT|UPDATE|DELETE)/i.test(sql)) {
-      const curr = wsRef.current;
-      if (curr && dbRef.current) {
+    const curr = wsRef.current;
+    if (!res.error && curr && dbRef.current) {
+      // Refresh DB version in case user ran DDL/DML
+      if (/^\s*(CREATE|DROP|ALTER|INSERT|UPDATE|DELETE)/i.test(sql)) {
         const list = dbRef.current.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '__snap_%'");
         const tNames = list.length ? list[0].values.map((r) => String(r[0])) : [];
         const nextTables: ProjectWorkspace['tables'] = { ...curr.tables };
         for (const tn of tNames) {
           if (!nextTables[tn]) nextTables[tn] = refreshTableMetaFromDb(dbRef.current, tn, nextTables);
         }
-        void persistWorkspace(applyCdgcSync({ ...curr, tables: nextTables }), true);
+        void persistWorkspace(
+          applyCdgcSync(
+            withAudit({ ...curr, tables: nextTables }, 'data', 'sql_executed', 'sql', curr.meta.id, `Executed SQL statement (${res.rowCount} rows affected/returned).`)
+          ),
+          true
+        );
+      } else {
+        void persistWorkspace(
+          withAudit(curr, 'data', 'sql_executed', 'sql', curr.meta.id, `Ran SQL query returning ${res.rowCount} row(s) in ${res.elapsedMs}ms.`)
+        );
       }
     }
     return res;
@@ -605,6 +662,128 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     const nextWs = withAudit({ ...curr, mdm: { ...nextMdmBase, goldenRecords: nextGolden } }, 'mdm', 'source_updated', 'source_system', source.id, `Saved source system "${source.name}" (rank ${source.rank}, trust ${source.baseTrust}).`);
     void persistWorkspace(nextWs);
     notify('success', `Source "${source.code}" saved`, 'Trust and golden records recalculated.');
+  }, [notify, persistWorkspace]);
+
+  const deleteSourceSystem = useCallback((sourceId: string) => {
+    const curr = wsRef.current;
+    if (!curr) return;
+    const nextSources = curr.mdm.sourceSystems.filter((s) => s.id !== sourceId);
+    const nextWs = withAudit(
+      { ...curr, mdm: { ...curr.mdm, sourceSystems: nextSources } },
+      'mdm',
+      'source_deleted',
+      'source_system',
+      sourceId,
+      `Deleted source system ${sourceId}.`
+    );
+    void persistWorkspace(nextWs);
+    notify('info', 'Source system removed');
+  }, [notify, persistWorkspace]);
+
+  const ingestCsvTableToMdm = useCallback((tableName: string, entityId: string, sourceSystemId: string, sourceKeyColumn: string): number => {
+    const curr = wsRef.current;
+    const db = dbRef.current;
+    if (!curr || !db) return 0;
+    const entity = curr.mdm.entities.find((e) => e.id === entityId);
+    const source = curr.mdm.sourceSystems.find((s) => s.id === sourceSystemId);
+    if (!entity || !source) {
+      notify('error', 'Missing entity or source system');
+      return 0;
+    }
+    const rows = getTableRows(db, tableName, 500);
+    if (rows.length === 0) {
+      notify('warning', `Table "${tableName}" has no rows to ingest`);
+      return 0;
+    }
+    const ts = nowIso();
+    const existingXrefs = new Set(curr.mdm.xrefs.map((x) => x.xrefId));
+    const existingGoldenIds = new Set(curr.mdm.goldenRecords.map((g) => g.goldenId));
+    let seq = 1001;
+    const nextGoldenId = () => {
+      while (existingGoldenIds.has(`${entity.surrogateKeyPrefix}-${seq}`)) seq++;
+      const id = `${entity.surrogateKeyPrefix}-${seq}`;
+      existingGoldenIds.add(id);
+      return id;
+    };
+
+    const newXrefs: XrefRecord[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const rawKey = row[sourceKeyColumn] ?? `${i + 1}`;
+      const sourceKey = String(rawKey).trim() || `ROW-${i + 1}`;
+      const xrefId = `XRF-${source.code}-${sourceKey}`;
+      if (existingXrefs.has(xrefId)) continue;
+      existingXrefs.add(xrefId);
+
+      const attributes: Record<string, string | number | null> = {};
+      for (const attr of entity.attributes) {
+        if (attr.isSurrogateKey) continue;
+        if (attr.name in row) {
+          attributes[attr.name] = row[attr.name];
+        } else {
+          const matchCol = Object.keys(row).find((k) => k.toLowerCase() === attr.name.toLowerCase());
+          if (matchCol) attributes[attr.name] = row[matchCol];
+        }
+      }
+      // Keep any extra columns too for transparency
+      for (const [k, v] of Object.entries(row)) {
+        if (!(k in attributes)) attributes[k] = v;
+      }
+
+      newXrefs.push({
+        xrefId,
+        entityId: entity.id,
+        sourceSystemId: source.id,
+        sourceKey,
+        sourceTable: tableName,
+        attributes,
+        lastUpdated: ts,
+        baseTrust: source.baseTrust,
+        cdqPenalty: 0,
+        effectiveTrust: source.baseTrust,
+        goldenId: nextGoldenId(),
+        status: 'active',
+        history: [
+          {
+            timestamp: ts,
+            action: 'ingested',
+            actor: 'MDM:CsvIngest',
+            note: `Ingested from table "${tableName}" (${source.code})`,
+          },
+        ],
+      });
+    }
+
+    if (newXrefs.length === 0) {
+      notify('info', 'All rows from this source already exist in MDM');
+      return 0;
+    }
+
+    const scoredXrefs = applyTrustSignals([...curr.mdm.xrefs, ...newXrefs], curr.cdq.trustSignals, curr.mdm.sourceSystems);
+    const addedGoldens = newXrefs.map((nx) => {
+      const scored = scoredXrefs.find((s) => s.xrefId === nx.xrefId) ?? nx;
+      return resolveGoldenRecord(scored.goldenId, entity, [scored], curr.mdm.sourceSystems, curr.mdm.survivorshipRules);
+    });
+    const nextWs = applyCdgcSync(
+      withAudit(
+        {
+          ...curr,
+          mdm: {
+            ...curr.mdm,
+            xrefs: scoredXrefs,
+            goldenRecords: [...curr.mdm.goldenRecords, ...addedGoldens],
+          },
+        },
+        'mdm',
+        'csv_ingested_to_mdm',
+        'mdm_entity',
+        entity.id,
+        `Ingested ${newXrefs.length} record(s) from "${tableName}" (${source.code}) into ${entity.name}.`
+      )
+    );
+    void persistWorkspace(nextWs);
+    notify('success', `Loaded ${newXrefs.length} Golden Records`, `From "${tableName}" via ${source.code} → synced to CDGC.`);
+    return newXrefs.length;
   }, [notify, persistWorkspace]);
 
   const reorderSourceSystems = useCallback((orderedIds: string[]) => {
@@ -1131,6 +1310,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       createProject,
       deleteProject,
       resetActiveProject,
+      clearAllAndStartFresh,
       buildJsonSnapshot,
       importJsonSnapshot,
       exportSqliteBytes,
@@ -1144,6 +1324,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       deleteEntity,
       updatePageLayout,
       upsertSourceSystem,
+      deleteSourceSystem,
+      ingestCsvTableToMdm,
       reorderSourceSystems,
       upsertSurvivorshipRule,
       updateTrustDowngradeBinding,
@@ -1200,6 +1382,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       createProject,
       deleteProject,
       resetActiveProject,
+      clearAllAndStartFresh,
       buildJsonSnapshot,
       importJsonSnapshot,
       exportSqliteBytes,
@@ -1213,6 +1396,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       deleteEntity,
       updatePageLayout,
       upsertSourceSystem,
+      deleteSourceSystem,
+      ingestCsvTableToMdm,
       reorderSourceSystems,
       upsertSurvivorshipRule,
       updateTrustDowngradeBinding,

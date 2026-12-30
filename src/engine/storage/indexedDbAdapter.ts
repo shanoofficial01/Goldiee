@@ -2,7 +2,7 @@ import type { ProjectWorkspace } from '../../types/goldiee';
 import { MemoryStorageAdapter } from './memoryAdapter';
 import type { ProjectIndex, StorageAdapter } from './types';
 
-const DB_NAME = 'goldiee_platform_v1';
+const DB_NAME = 'goldiee_platform_v2';
 const DB_VERSION = 1;
 const STORE_META = 'meta';
 const STORE_WORKSPACES = 'workspaces';

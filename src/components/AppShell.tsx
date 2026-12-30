@@ -1,14 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
-  AlertTriangle,
+  Archive,
   BookOpen,
   CalendarClock,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  Compass,
   Database,
   FileBarChart2,
   FolderKanban,
@@ -25,14 +26,15 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Table2,
   Tags,
   TerminalSquare,
   Users,
   Workflow,
-  Archive,
 } from 'lucide-react';
 import { useWorkspace } from '../state/WorkspaceContext';
+import { computePlaygroundQuests } from '../engine/quests';
 import type { ModuleId } from '../types/goldiee';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import { LauncherModal } from './LauncherModal';
@@ -48,6 +50,7 @@ interface NavItem {
 }
 
 function detectModule(pathname: string): ModuleId {
+  if (pathname.startsWith('/guide')) return 'guide';
   if (pathname.startsWith('/mdm')) return 'mdm';
   if (pathname.startsWith('/cdgc')) return 'cdgc';
   if (pathname.startsWith('/cdi')) return 'cdi';
@@ -56,14 +59,25 @@ function detectModule(pathname: string): ModuleId {
   return 'hub';
 }
 
-const MODULE_META: Record<ModuleId, { label: string; short: string; color: string }> = {
-  hub: { label: 'Goldiee Hub', short: 'HUB', color: '#d97706' },
-  data: { label: 'CSV & SQL Data Hub', short: 'DATA', color: '#475569' },
-  mdm: { label: 'Master Data Management', short: 'MDM', color: '#1d4ed8' },
-  cdgc: { label: 'Governance & Catalog', short: 'CDGC', color: '#0f766e' },
-  cdi: { label: 'Data Integration', short: 'CDI', color: '#c2410c' },
-  cdq: { label: 'Data Quality', short: 'CDQ', color: '#be123c' },
+const MODULE_META: Record<ModuleId, { label: string; short: string; color: string; soft: string; ink: string }> = {
+  hub: { label: 'Playground Hub', short: 'Hub', color: '#d97706', soft: '#fef3c7', ink: '#92400e' },
+  guide: { label: 'Practice Guide', short: 'Guide', color: '#d97706', soft: '#fef3c7', ink: '#92400e' },
+  data: { label: 'CSV & SQL Lab', short: 'Data', color: '#0284c7', soft: '#e0f2fe', ink: '#075985' },
+  mdm: { label: 'MDM Studio', short: 'MDM', color: '#2563eb', soft: '#dbeafe', ink: '#1e40af' },
+  cdgc: { label: 'CDGC Catalog', short: 'CDGC', color: '#059669', soft: '#d1fae5', ink: '#065f46' },
+  cdi: { label: 'CDI Pipelines', short: 'CDI', color: '#ea580c', soft: '#ffedd5', ink: '#9a3412' },
+  cdq: { label: 'CDQ Quality', short: 'CDQ', color: '#e11d48', soft: '#ffe4e6', ink: '#9f1239' },
 };
+
+const STUDIO_TABS: { id: ModuleId; label: string; to: string; color: string }[] = [
+  { id: 'hub', label: 'Hub', to: '/', color: '#f59e0b' },
+  { id: 'guide', label: 'Guide', to: '/guide', color: '#fbbf24' },
+  { id: 'data', label: 'Data', to: '/data/tables', color: '#38bdf8' },
+  { id: 'mdm', label: 'MDM', to: '/mdm/entities', color: '#60a5fa' },
+  { id: 'cdgc', label: 'CDGC', to: '/cdgc/explorer', color: '#34d399' },
+  { id: 'cdi', label: 'CDI', to: '/cdi/mappings', color: '#fb923c' },
+  { id: 'cdq', label: 'CDQ', to: '/cdq/rules', color: '#fb7185' },
+];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const {
@@ -76,13 +90,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setSnapshotModalOpen,
   } = useWorkspace();
   const location = useLocation();
-  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const [projMenuOpen, setProjMenuOpen] = useState(false);
   const projMenuRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
 
   const activeModule = detectModule(location.pathname);
   const meta = MODULE_META[activeModule];
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
+  const quests = useMemo(() => (workspace ? computePlaygroundQuests(workspace) : []), [workspace]);
+  const completedQuests = quests.filter((q) => q.done).length;
+  const questPct = quests.length ? Math.round((completedQuests / quests.length) * 100) : 0;
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -105,20 +127,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navByModule: Record<ModuleId, { section: string; items: NavItem[] }[]> = {
     hub: [
       {
-        section: 'Workspace',
+        section: 'Start Here',
         items: [
-          { label: 'Launcher Hub', to: '/', icon: Home },
+          { label: 'Playground Hub', to: '/', icon: Home },
+          { label: 'Guide & Manual', to: '/guide', icon: Compass, badge: `${completedQuests}/${quests.length}` },
+        ],
+      },
+      {
+        section: 'Data Engine',
+        items: [
           { label: 'CSV Tables', to: '/data/tables', icon: Table2, badge: Object.keys(workspace.tables).length },
           { label: 'SQL Workbench', to: '/data/sql', icon: TerminalSquare },
         ],
       },
       {
-        section: 'Services',
+        section: 'Studios',
         items: [
-          { label: 'MDM · Master Data', to: '/mdm/golden', icon: Layers, badge: falseMergeCount || undefined, alert: falseMergeCount > 0 },
-          { label: 'CDGC · Governance', to: '/cdgc/explorer', icon: BookOpen, badge: workspace.cdgc.assets.length },
-          { label: 'CDI · Integration', to: '/cdi/mappings', icon: Workflow, badge: workspace.cdi.mappings.length },
+          { label: 'MDM · Master Data', to: '/mdm/entities', icon: Layers, badge: workspace.mdm.goldenRecords.length || undefined },
+          { label: 'CDGC · Governance', to: '/cdgc/explorer', icon: BookOpen, badge: workspace.cdgc.assets.length || undefined },
+          { label: 'CDI · Pipelines', to: '/cdi/mappings', icon: Workflow, badge: workspace.cdi.mappings.length || undefined },
           { label: 'CDQ · Quality', to: '/cdq/rules', icon: ShieldCheck, badge: openExceptions || undefined, alert: openExceptions > 0 },
+        ],
+      },
+    ],
+    guide: [
+      {
+        section: 'User Manual',
+        items: [
+          { label: 'Interactive Guide', to: '/guide', icon: Compass, badge: `${completedQuests}/${quests.length}` },
+          { label: 'Playground Hub', to: '/', icon: Home },
+        ],
+      },
+      {
+        section: 'Practice Studios',
+        items: [
+          { label: '1. CSV Tables', to: '/data/tables', icon: Table2 },
+          { label: '2. CDQ Rules', to: '/cdq/rules', icon: ShieldCheck },
+          { label: '3. CDI Designer', to: '/cdi/mappings', icon: Workflow },
+          { label: '4. MDM Entities', to: '/mdm/entities', icon: Layers },
+          { label: '5. CDGC Lineage', to: '/cdgc/lineage', icon: Network },
         ],
       },
     ],
@@ -131,71 +178,71 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ],
       },
       {
-        section: 'Downstream Modules',
+        section: 'Next Steps',
         items: [
           { label: 'CDQ Profiling', to: '/cdq/profiling', icon: Activity },
-          { label: 'CDI Mapping Designer', to: '/cdi/mappings', icon: Workflow },
-          { label: 'CDGC Catalog Explorer', to: '/cdgc/explorer', icon: BookOpen },
-          { label: 'MDM Golden Records', to: '/mdm/golden', icon: Layers },
+          { label: 'CDI Pipelines', to: '/cdi/mappings', icon: Workflow },
+          { label: 'MDM Sources', to: '/mdm/sources', icon: Link2 },
+          { label: 'Practice Guide', to: '/guide', icon: Compass },
         ],
       },
     ],
     mdm: [
       {
-        section: 'Master Data',
+        section: 'Build Model',
         items: [
-          { label: 'Golden Records & Unmerge', to: '/mdm/golden', icon: Layers, badge: falseMergeCount > 0 ? `${falseMergeCount}!` : workspace.mdm.goldenRecords.length, alert: falseMergeCount > 0 },
-          { label: 'Match & Merge Engine', to: '/mdm/match-merge', icon: GitMerge, badge: pendingCands || undefined },
-          { label: 'Stewardship Queue', to: '/mdm/stewardship', icon: ClipboardCheck, badge: openTasks || undefined, alert: openTasks > 0 },
+          { label: 'Model & Entities', to: '/mdm/entities', icon: Database, badge: workspace.mdm.entities.length || undefined },
+          { label: 'Sources & Ingest', to: '/mdm/sources', icon: Link2, badge: workspace.mdm.sourceSystems.length || undefined },
+          { label: 'Ranking & Trust', to: '/mdm/survivorship', icon: Scale },
+          { label: 'Page Builder', to: '/mdm/page-builder', icon: LayoutTemplate },
         ],
       },
       {
-        section: 'Modeling & Policies',
+        section: 'Master & Recover',
         items: [
-          { label: 'Model & Entity Builder', to: '/mdm/entities', icon: Database },
-          { label: 'Sources & Crosswalks', to: '/mdm/sources', icon: Link2, badge: workspace.mdm.sourceSystems.length },
-          { label: 'Ranking & Survivorship', to: '/mdm/survivorship', icon: Scale },
-          { label: 'Page / UI Builder', to: '/mdm/page-builder', icon: LayoutTemplate },
+          { label: 'Golden & Unmerge', to: '/mdm/golden', icon: Layers, badge: falseMergeCount > 0 ? `${falseMergeCount}!` : workspace.mdm.goldenRecords.length || undefined, alert: falseMergeCount > 0 },
+          { label: 'Match & Merge', to: '/mdm/match-merge', icon: GitMerge, badge: pendingCands || undefined },
+          { label: 'Stewardship Log', to: '/mdm/stewardship', icon: ClipboardCheck, badge: openTasks || undefined, alert: openTasks > 0 },
         ],
       },
     ],
     cdgc: [
       {
-        section: 'Catalog & Discovery',
+        section: 'Discover',
         items: [
-          { label: 'Asset Explorer', to: '/cdgc/explorer', icon: BookOpen, badge: workspace.cdgc.assets.length },
-          { label: 'Business Glossary', to: '/cdgc/glossary', icon: FolderKanban, badge: workspace.cdgc.glossaryTerms.length },
-          { label: 'Data Lineage Graph', to: '/cdgc/lineage', icon: Network },
+          { label: 'Asset Explorer', to: '/cdgc/explorer', icon: BookOpen, badge: workspace.cdgc.assets.length || undefined },
+          { label: 'Business Glossary', to: '/cdgc/glossary', icon: FolderKanban, badge: workspace.cdgc.glossaryTerms.length || undefined },
+          { label: 'Lineage Graph', to: '/cdgc/lineage', icon: Network },
         ],
       },
       {
-        section: 'Governance & Trust',
+        section: 'Govern',
         items: [
-          { label: 'CDEs & Classifications', to: '/cdgc/classifications', icon: Tags },
-          { label: 'Quality Scorecards', to: '/cdgc/scorecards', icon: FileBarChart2, badge: workspace.cdgc.scorecards.length },
-          { label: 'Stakeholders & Owners', to: '/cdgc/stakeholders', icon: Users },
+          { label: 'CDEs & Tags', to: '/cdgc/classifications', icon: Tags },
+          { label: 'Scorecards', to: '/cdgc/scorecards', icon: FileBarChart2, badge: workspace.cdgc.scorecards.length || undefined },
+          { label: 'Stakeholders', to: '/cdgc/stakeholders', icon: Users },
           { label: 'Change Workflows', to: '/cdgc/workflows', icon: GitBranch, badge: openCrs || undefined },
         ],
       },
     ],
     cdi: [
       {
-        section: 'Data Integration',
+        section: 'Integration Studio',
         items: [
-          { label: 'Mapping Designer', to: '/cdi/mappings', icon: Workflow, badge: workspace.cdi.mappings.length },
-          { label: 'Taskflows & Logs', to: '/cdi/taskflows', icon: Activity, badge: workspace.cdi.taskflows.length },
-          { label: 'Connections & Sources', to: '/cdi/connections', icon: PlugZap },
-          { label: 'Parameters & Schedules', to: '/cdi/schedules', icon: CalendarClock },
+          { label: 'Mapping Designer', to: '/cdi/mappings', icon: Workflow, badge: workspace.cdi.mappings.length || undefined },
+          { label: 'Taskflows & Logs', to: '/cdi/taskflows', icon: Activity, badge: workspace.cdi.taskflows.length || undefined },
+          { label: 'Connections', to: '/cdi/connections', icon: PlugZap },
+          { label: 'Params & Schedules', to: '/cdi/schedules', icon: CalendarClock },
         ],
       },
     ],
     cdq: [
       {
-        section: 'Data Quality',
+        section: 'Quality Lab',
         items: [
-          { label: 'Rule Specifications', to: '/cdq/rules', icon: ShieldCheck, badge: workspace.cdq.rules.length },
-          { label: 'Profiling & Anomalies', to: '/cdq/profiling', icon: Activity },
-          { label: 'Rule Sets & Mapplets', to: '/cdq/rulesets', icon: Layers, badge: workspace.cdq.ruleSets.length },
+          { label: 'Rule Specs', to: '/cdq/rules', icon: ShieldCheck, badge: workspace.cdq.rules.length || undefined },
+          { label: 'Profiling', to: '/cdq/profiling', icon: Activity },
+          { label: 'Rule Sets', to: '/cdq/rulesets', icon: Layers, badge: workspace.cdq.ruleSets.length || undefined },
           { label: 'Exceptions & Trust', to: '/cdq/exceptions', icon: ShieldAlert, badge: openExceptions || undefined, alert: openExceptions > 0 },
         ],
       },
@@ -212,28 +259,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             className="topbar-icon-btn"
             onClick={() => setLauncherOpen(true)}
-            title="Open Goldiee Service Launcher"
+            title="Open Goldiee Studio Launcher"
             aria-label="Open service launcher"
           >
             <Grid3x3 size={17} />
           </button>
 
           <Link to="/" className="brand-mark">
-            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <rect width="32" height="32" rx="6" fill="#232b3d" />
-              <path d="M16 5L26 10.75V21.25L16 27L6 21.25V10.75L16 5Z" fill="#d97706" fillOpacity="0.22" stroke="#f59e0b" strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M16 9.5L22 13V19L16 22.5L10 19V13L16 9.5Z" fill="#f59e0b" />
-              <circle cx="16" cy="16" r="2.2" fill="#161b26" />
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#27272a" />
+              <path d="M16 5L26 10.75V21.25L16 27L6 21.25V10.75L16 5Z" fill="#f59e0b" fillOpacity="0.22" stroke="#fbbf24" strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M16 9.5L22 13V19L16 22.5L10 19V13L16 9.5Z" fill="#fbbf24" />
+              <circle cx="16" cy="16" r="2.2" fill="#18181b" />
             </svg>
             <span>Goldiee</span>
           </Link>
-
-          <div className="topbar-divider" />
-
-          <div className="module-crumb">
-            <span className="module-dot" style={{ background: meta.color }} />
-            <span>{meta.short}</span>
-          </div>
 
           <div className="project-switcher" ref={projMenuRef}>
             <button
@@ -248,7 +288,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             {projMenuOpen && (
               <div className="project-dropdown">
-                <div className="project-dropdown-header">Switch Shared Project</div>
+                <div className="project-dropdown-header">Switch Workspace</div>
                 {projects.map((p) => (
                   <button
                     type="button"
@@ -265,7 +305,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <div className="fw-600" style={{ fontSize: 12 }}>{p.name}</div>
                       <div className="text-xs muted">{p.domain}</div>
                     </div>
-                    <span className="badge badge-neutral mono">{p.code}</span>
+                    <span className="badge badge-amber mono">{p.code}</span>
                   </button>
                 ))}
                 <div style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 4, paddingTop: 4 }}>
@@ -277,7 +317,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       setLauncherOpen(true);
                     }}
                   >
-                    <span className="fw-600" style={{ fontSize: 12, color: 'var(--accent-mdm)' }}>+ Manage / Create Projects</span>
+                    <span className="fw-600" style={{ fontSize: 12, color: 'var(--accent-gold)' }}>+ Create Blank Project</span>
                   </button>
                 </div>
               </div>
@@ -285,24 +325,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <div className="topbar-right">
-          {falseMergeCount > 0 && (
-            <button
-              type="button"
-              className="topbar-icon-btn"
-              style={{ background: 'rgba(220, 38, 38, 0.2)', borderColor: 'rgba(248, 113, 113, 0.35)', color: '#fecaca' }}
-              onClick={() => navigate('/mdm/golden?id=GLD-SUP-1001')}
-              title="Suspected false merge waiting for recovery"
+        <nav className="topbar-center" aria-label="Quick module navigation">
+          {STUDIO_TABS.map((t) => (
+            <Link
+              key={t.id}
+              to={t.to}
+              className={`studio-tab${activeModule === t.id ? ' active' : ''}`}
             >
-              <AlertTriangle size={13} />
-              <span>{falseMergeCount} False Merge</span>
-            </button>
-          )}
+              <span className="studio-tab-dot" style={{ background: t.color }} />
+              <span>{t.label}</span>
+            </Link>
+          ))}
+        </nav>
 
-          <button type="button" className="search-trigger" onClick={() => setSearchOpen(true)}>
-            <span className="flex-row" style={{ gap: 6 }}>
+        <div className="topbar-right">
+          <button type="button" className="search-trigger" onClick={() => setSearchOpen(true)} title="Search workspace (Ctrl/⌘ + K)">
+            <span className="flex-row" style={{ gap: 5 }}>
               <Search size={13} />
-              <span className="label-text">Search workspace…</span>
+              <span className="label-text">Search</span>
             </span>
             <span className="kbd-hint">⌘K</span>
           </button>
@@ -310,24 +350,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             className="topbar-icon-btn"
-            onClick={() => navigate('/data/sql')}
-            title="Open CSV & SQL Workbench"
-          >
-            <Table2 size={15} />
-            <span>Tables</span>
-          </button>
-
-          <button
-            type="button"
-            className="topbar-icon-btn"
             onClick={() => setSnapshotModalOpen(true)}
-            title="Export or Import Project Snapshot"
+            title="Snapshots, Export, or Reset"
           >
             <Archive size={15} />
-            <span>Snapshots</span>
           </button>
 
-          <div className="persist-pill" title="Changes automatically persisted locally">
+          <div className="persist-pill" title="Auto-saved locally">
             <span className={`persist-dot ${savingState}`} />
             <span>{savingState === 'saving' ? 'Saving' : savingState === 'error' ? 'Error' : 'Saved'}</span>
           </div>
@@ -336,6 +365,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="app-body">
         <aside className={`left-rail${collapsed ? ' collapsed' : ''}`}>
+          <div>
+            <div className="rail-module-banner" style={{ background: meta.soft, color: meta.ink }}>
+              <span style={{ width: 9, height: 9, borderRadius: 3, background: meta.color, flexShrink: 0 }} />
+              <span className="rail-module-banner-text">{meta.label}</span>
+            </div>
+          </div>
+
           <div className="rail-scroll">
             {sections.map((sec) => (
               <div key={sec.section}>
@@ -363,24 +399,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="rail-footer">
-            <div className="rail-module-grid">
-              {[
-                { id: 'mdm', label: 'MDM', to: '/mdm/golden', color: '#1d4ed8' },
-                { id: 'cdgc', label: 'CDGC', to: '/cdgc/explorer', color: '#0f766e' },
-                { id: 'cdi', label: 'CDI', to: '/cdi/mappings', color: '#c2410c' },
-                { id: 'cdq', label: 'CDQ', to: '/cdq/rules', color: '#be123c' },
-              ].map((m) => (
-                <Link
-                  key={m.id}
-                  to={m.to}
-                  className={`rail-mod-btn${activeModule === m.id ? ' active' : ''}`}
-                  title={`Switch to ${m.label}`}
-                >
-                  <span style={{ width: 6, height: 6, borderRadius: 2, background: m.color }} />
-                  <span>{m.label}</span>
-                </Link>
-              ))}
-            </div>
+            <Link to="/guide" className="rail-quest-box">
+              <div className="flex-between" style={{ fontSize: 11.5, fontWeight: 700 }}>
+                <span className="flex-row" style={{ gap: 5 }}>
+                  <Sparkles size={13} color="#d97706" /> Practice Quests
+                </span>
+                <span className="mono">{completedQuests}/{quests.length}</span>
+              </div>
+              <div className="meter-bar" style={{ background: 'rgba(180, 83, 9, 0.16)' }}>
+                <div className="meter-fill" style={{ width: `${questPct}%`, background: '#d97706' }} />
+              </div>
+              <div style={{ fontSize: 10.5, color: '#92400e' }}>
+                {completedQuests === quests.length ? 'All quests mastered!' : 'Open User Manual →'}
+              </div>
+            </Link>
+
             <button
               type="button"
               className="rail-collapse-btn"
@@ -393,7 +426,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <main className="app-main">{children}</main>
+        <main className="app-main" ref={mainRef}>{children}</main>
       </div>
 
       <LauncherModal />

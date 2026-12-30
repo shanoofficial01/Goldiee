@@ -74,6 +74,26 @@ export function MdmMatchMergePage() {
       </div>
 
       {/* Match Rules Strip */}
+      {workspace.mdm.matchRules.length === 0 ? (
+        <div className="panel">
+          <div className="empty-state">
+            <div className="empty-icon-circle" style={{ background: '#dbeafe', color: '#2563eb' }}>
+              <GitMerge size={24} />
+            </div>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>
+              No Match Rules Yet
+            </div>
+            <p className="text-xs muted" style={{ maxWidth: 460 }}>
+              {workspace.mdm.entities.length === 0
+                ? 'First create an MDM Entity and load records, then build a weighted fuzzy/exact match rule here to catch duplicates!'
+                : 'Create a weighted match rule (e.g., exact tax_id + fuzzy supplier_name) to detect duplicate golden records.'}
+            </p>
+            <button className="btn btn-primary btn-sm" disabled={workspace.mdm.entities.length === 0} onClick={openNewRule}>
+              <Plus size={13} /> Create First Match Rule
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="grid-2">
         {workspace.mdm.matchRules.map((rule) => (
           <div
@@ -113,6 +133,7 @@ export function MdmMatchMergePage() {
           </div>
         ))}
       </div>
+      )}
 
       {workspace.mdm.doNotMatchPairs.length > 0 && (
         <div className="banner banner-info">

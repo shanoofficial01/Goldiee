@@ -8,7 +8,7 @@ import {
   resolveGoldenRecord,
   rollbackUnmerge,
 } from '../engine/mdmEngine';
-import { buildVendorCustomer360Seed } from '../engine/seedData';
+import { buildVendorCustomer360Seed } from './testFixtures';
 import type { TrustFeedSignal } from '../types/goldiee';
 
 describe('MDM survivorship, match/merge & false-merge recovery', () => {

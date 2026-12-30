@@ -1,6 +1,6 @@
 // Goldiee Unified Domain Model Types
 
-export type ModuleId = 'hub' | 'data' | 'mdm' | 'cdgc' | 'cdi' | 'cdq';
+export type ModuleId = 'hub' | 'guide' | 'data' | 'mdm' | 'cdgc' | 'cdi' | 'cdq';
 
 export interface ProjectMeta {
   id: string;
@@ -11,7 +11,7 @@ export interface ProjectMeta {
   createdAt: string;
   updatedAt: string;
   owner: string;
-  template: 'vendor_customer_360' | 'retail_product_hub' | 'blank';
+  template: 'blank';
 }
 
 // ---------- CSV-as-Database ----------

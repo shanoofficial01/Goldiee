@@ -1,10 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { buildRetailProductHubSeed, buildVendorCustomer360Seed } from '../engine/seedData';
+import { buildBlankProjectSeed } from '../engine/seedData';
+import { buildRetailProductHubSeed, buildVendorCustomer360Seed } from './testFixtures';
 import { createDatabase, runSqlQuery } from '../engine/sqliteEngine';
 import { base64ToBytes, bytesToBase64 } from '../engine/utils';
 import type { GoldieeSnapshotFile } from '../types/goldiee';
 
-describe('Project snapshot roundtrip', () => {
+describe('Project snapshot roundtrip & clean slate', () => {
+  it('starts a blank workspace with zero tables, rules, entities, matches, or mappings', async () => {
+    const ts = new Date().toISOString();
+    const { workspace } = await buildBlankProjectSeed({
+      id: 'proj_blank_test',
+      name: 'Blank Test',
+      code: 'BLNK',
+      domain: 'Lab',
+      description: 'Clean slate test',
+      owner: 'Tester',
+      template: 'blank',
+      createdAt: ts,
+      updatedAt: ts,
+    });
+    expect(Object.keys(workspace.tables)).toHaveLength(0);
+    expect(workspace.mdm.entities).toHaveLength(0);
+    expect(workspace.mdm.sourceSystems).toHaveLength(0);
+    expect(workspace.mdm.goldenRecords).toHaveLength(0);
+    expect(workspace.mdm.matchRules).toHaveLength(0);
+    expect(workspace.cdq.rules).toHaveLength(0);
+    expect(workspace.cdq.ruleSets).toHaveLength(0);
+    expect(workspace.cdi.mappings).toHaveLength(0);
+    expect(workspace.cdgc.glossaryTerms).toHaveLength(0);
+    expect(workspace.cdgc.domains).toHaveLength(0);
+    expect(workspace.mdm.trustDowngradeBindings.length).toBeGreaterThan(0);
+  });
+
   it('roundtrips full JSON snapshot + SQLite binary database with zero data loss', async () => {
     const { workspace, sqliteBytes } = await buildVendorCustomer360Seed();
     const snap: GoldieeSnapshotFile = {
@@ -27,7 +54,7 @@ describe('Project snapshot roundtrip', () => {
     db.close();
   });
 
-  it('builds isolated secondary Retail Product Catalog Hub project', async () => {
+  it('builds isolated secondary Retail Product Catalog Hub fixture', async () => {
     const { workspace, sqliteBytes } = await buildRetailProductHubSeed();
     expect(workspace.meta.code).toBe('RPCH');
     expect(Object.keys(workspace.tables)).toContain('raw_pos_products');

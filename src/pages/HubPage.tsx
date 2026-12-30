@@ -1,19 +1,20 @@
+import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowRight,
   BookOpen,
+  Compass,
   Database,
-  GitMerge,
   Layers,
-  Network,
   Plus,
-  ShieldAlert,
+  Rocket,
   ShieldCheck,
+  Sparkles,
   Table2,
   Workflow,
 } from 'lucide-react';
 import { useWorkspace } from '../state/WorkspaceContext';
+import { computePlaygroundQuests } from '../engine/quests';
 import { formatShortTime } from '../engine/utils';
 import { StatusBadge } from '../components/ui';
 
@@ -21,68 +22,96 @@ export function HubPage() {
   const { workspace, projects, switchProject, setLauncherOpen } = useWorkspace();
   const navigate = useNavigate();
 
+  const quests = useMemo(() => (workspace ? computePlaygroundQuests(workspace) : []), [workspace]);
+  const doneCount = quests.filter((q) => q.done).length;
+  const pct = quests.length ? Math.round((doneCount / quests.length) * 100) : 0;
+
   if (!workspace) return null;
 
   const tablesList = Object.values(workspace.tables);
-  const totalRows = tablesList.reduce((acc, t) => acc + t.rowCount, 0);
-  const falseMergeRecs = workspace.mdm.goldenRecords.filter((g) => g.status === 'false_merge_alert');
   const openExceptions = workspace.cdq.exceptions.filter((e) => e.status === 'open').length;
-  const avgScore = workspace.cdq.ruleSets.length
-    ? Math.round(
-        (workspace.cdq.ruleSets.reduce((a, rs) => a + (rs.overallScore ?? 100), 0) / workspace.cdq.ruleSets.length) * 10
-      ) / 10
-    : 100;
+
+  const flowSteps = [
+    { num: 1, title: 'Load CSV Tables', desc: 'Paste or drop files into SQLite', color: '#0284c7', to: '/data/tables' },
+    { num: 2, title: 'Clean & Transform', desc: 'CDQ rules + visual CDI flows', color: '#ea580c', to: '/cdi/mappings' },
+    { num: 3, title: 'Master & Unmerge', desc: 'Golden records & diff recovery', color: '#2563eb', to: '/mdm/entities' },
+    { num: 4, title: 'Govern & Trace', desc: 'Glossary, CDEs & lineage map', color: '#059669', to: '/cdgc/lineage' },
+  ];
 
   const services = [
     {
       code: 'MDM',
-      title: 'Master Data Management',
-      desc: 'Entity & attribute modeling, source rankings, survivorship, match & merge, unmerge/false-merge recovery, page builder, and stewardship.',
-      color: '#1d4ed8',
+      title: 'Master Data Studio',
+      desc: 'Model entities, register sources, ingest CSVs, rank trust & survivorship, fuzzy match/merge, and practice safe false-merge unmerge recovery.',
+      color: '#2563eb',
       icon: Layers,
-      to: '/mdm/golden',
+      to: '/mdm/entities',
+      chips: [
+        { label: 'Entities', to: '/mdm/entities' },
+        { label: 'Sources & Ingest', to: '/mdm/sources' },
+        { label: 'Match & Merge', to: '/mdm/match-merge' },
+        { label: 'Unmerge Lab', to: '/mdm/golden' },
+      ],
       metrics: [
         { label: 'Entities', val: workspace.mdm.entities.length },
         { label: 'Golden Records', val: workspace.mdm.goldenRecords.length },
-        { label: 'Pending Matches', val: workspace.mdm.matchCandidates.filter((c) => c.status === 'pending').length },
+        { label: 'Match Rules', val: workspace.mdm.matchRules.length },
       ],
     },
     {
       code: 'CDGC',
-      title: 'Data Governance & Catalog',
-      desc: 'Catalog explorer, domains & business glossary, CDE registry, auto-classification policies, column lineage, scorecards, and workflows.',
-      color: '#0f766e',
+      title: 'Governance & Catalog',
+      desc: 'Auto-catalog CSVs and MDM entities, curate domains & business glossary, tag CDEs, scan classifications, and trace column lineage.',
+      color: '#059669',
       icon: BookOpen,
       to: '/cdgc/explorer',
+      chips: [
+        { label: 'Catalog', to: '/cdgc/explorer' },
+        { label: 'Glossary', to: '/cdgc/glossary' },
+        { label: 'CDEs', to: '/cdgc/classifications' },
+        { label: 'Lineage Map', to: '/cdgc/lineage' },
+      ],
       metrics: [
-        { label: 'Catalog Assets', val: workspace.cdgc.assets.length },
-        { label: 'Glossary Terms', val: workspace.cdgc.glossaryTerms.length },
-        { label: 'CDE Fields', val: workspace.cdgc.assets.filter((a) => a.isCde).length },
+        { label: 'Assets', val: workspace.cdgc.assets.length },
+        { label: 'Terms', val: workspace.cdgc.glossaryTerms.length },
+        { label: 'CDEs', val: workspace.cdgc.assets.filter((a) => a.isCde).length },
       ],
     },
     {
       code: 'CDI',
-      title: 'Data Integration',
-      desc: 'CSV & connector profiles, visual node mapping designer with live data preview, taskflows, logs, parameterization, and schedules.',
-      color: '#c2410c',
+      title: 'Integration Studio',
+      desc: 'Drag stages on a visual dot-grid canvas, write safe expressions with $$ params, preview intermediate data, and run taskflows.',
+      color: '#ea580c',
       icon: Workflow,
       to: '/cdi/mappings',
+      chips: [
+        { label: 'Mapping Canvas', to: '/cdi/mappings' },
+        { label: 'Taskflows', to: '/cdi/taskflows' },
+        { label: 'Connections', to: '/cdi/connections' },
+        { label: 'Parameters', to: '/cdi/schedules' },
+      ],
       metrics: [
         { label: 'Mappings', val: workspace.cdi.mappings.length },
         { label: 'Taskflows', val: workspace.cdi.taskflows.length },
-        { label: 'Parameters', val: workspace.cdi.parameters.length },
+        { label: 'Runs', val: workspace.cdi.executionRuns.length },
       ],
     },
     {
       code: 'CDQ',
-      title: 'Data Quality',
-      desc: 'Null, regex, range, domain, referential, and SQL rules; profiling & anomaly detection; rule sets; quarantine & MDM trust feed.',
-      color: '#be123c',
+      title: 'Data Quality Lab',
+      desc: 'Author 6 rule types, run column profiling & anomaly detection, execute validation suites, quarantine errors, and feed trust penalties to MDM.',
+      color: '#e11d48',
       icon: ShieldCheck,
       to: '/cdq/rules',
+      chips: [
+        { label: 'Rules', to: '/cdq/rules' },
+        { label: 'Profiler', to: '/cdq/profiling' },
+        { label: 'Rule Sets', to: '/cdq/rulesets' },
+        { label: 'Exceptions', to: '/cdq/exceptions' },
+      ],
       metrics: [
-        { label: 'Quality Score', val: `${avgScore}%` },
-        { label: 'Active Rules', val: workspace.cdq.rules.length },
+        { label: 'Rules', val: workspace.cdq.rules.length },
+        { label: 'Rule Sets', val: workspace.cdq.ruleSets.length },
         { label: 'Open Issues', val: openExceptions },
       ],
     },
@@ -90,181 +119,163 @@ export function HubPage() {
 
   return (
     <div className="page-container">
+      {/* Vibrant Warm Hero */}
       <div className="hub-hero">
-        <div className="stack-sm" style={{ maxWidth: 680 }}>
-          <div className="flex-row" style={{ gap: 8 }}>
-            <span className="badge badge-neutral mono">{workspace.meta.code}</span>
-            <span className="text-xs muted">{workspace.meta.domain} · Owner: {workspace.meta.owner}</span>
+        <div className="stack-sm" style={{ maxWidth: 640 }}>
+          <div className="flex-row flex-wrap" style={{ gap: 8 }}>
+            <span className="badge badge-amber mono">{workspace.meta.code}</span>
+            <span className="text-xs muted fw-600">Clean-Slate Data Engineering Playground</span>
           </div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em' }}>{workspace.meta.name}</h1>
-          <p className="muted" style={{ fontSize: 13 }}>{workspace.meta.description}</p>
+          <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
+            Build, break, clean &amp; master your data in <span style={{ color: '#d97706' }}>{workspace.meta.name}</span>
+          </h1>
+          <p className="muted" style={{ fontSize: 13.5, maxWidth: 560 }}>
+            Start from a completely fresh canvas — upload CSVs, author quality rules, wire visual pipelines, match &amp; unmerge golden records, and trace lineage end-to-end.
+          </p>
+          <div className="flex-row flex-wrap" style={{ gap: 8, marginTop: 6 }}>
+            <button className="btn btn-gold" onClick={() => navigate('/guide')}>
+              <Compass size={15} /> Open Practice Guide
+            </button>
+            <button className="btn btn-dark" onClick={() => navigate('/data/tables')}>
+              <Table2 size={15} /> Import First CSV ({tablesList.length})
+            </button>
+            <button className="btn" onClick={() => setLauncherOpen(true)}>
+              <Plus size={14} /> New Project
+            </button>
+          </div>
         </div>
-        <div className="flex-row flex-wrap">
-          <button className="btn" onClick={() => navigate('/data/tables')}>
-            <Table2 size={14} /> Manage CSV Tables ({tablesList.length})
-          </button>
-          <button className="btn" onClick={() => navigate('/data/sql')}>
-            <Database size={14} /> SQL Workbench
-          </button>
-          <button className="btn btn-primary" onClick={() => setLauncherOpen(true)}>
-            <Plus size={14} /> Switch / New Project
-          </button>
+
+        {/* Live Quest Meter Card */}
+        <div className="panel" style={{ minWidth: 250, padding: '16px 18px', borderColor: '#fde68a', boxShadow: '0 6px 18px rgba(217, 119, 6, 0.08)' }}>
+          <div className="flex-between" style={{ marginBottom: 8 }}>
+            <span className="flex-row fw-600" style={{ fontSize: 12.5 }}>
+              <Sparkles size={15} color="#d97706" /> Playground Quests
+            </span>
+            <span className="badge badge-amber mono">{doneCount}/{quests.length}</span>
+          </div>
+          <div className="meter-bar" style={{ height: 9, marginBottom: 8 }}>
+            <div className="meter-fill" style={{ width: `${pct}%`, background: '#d97706' }} />
+          </div>
+          <div className="text-xs muted" style={{ marginBottom: 10 }}>
+            {doneCount === 0
+              ? 'Fresh start! Complete 8 hands-on quests to tour every module.'
+              : doneCount === quests.length
+              ? 'Incredible! You practiced every module end-to-end.'
+              : `${quests.length - doneCount} quest(s) left to finish the full data loop.`}
+          </div>
+          <Link to="/guide" className="btn btn-sm" style={{ width: '100%' }}>
+            <Rocket size={13} /> {doneCount === 0 ? 'Start Quest 1' : 'Continue Quests'}
+          </Link>
         </div>
       </div>
 
-      {falseMergeRecs.length > 0 && (
-        <div className="banner banner-error">
-          <AlertTriangle size={16} style={{ marginTop: 1, flexShrink: 0 }} />
-          <div style={{ flex: 1 }}>
-            <div className="fw-600">Action Required: Suspected False Merge Detected in {falseMergeRecs[0].goldenId}</div>
-            <div className="text-xs" style={{ marginTop: 2 }}>{falseMergeRecs[0].flagReason}</div>
-          </div>
-          <button
-            className="btn btn-sm btn-danger"
-            onClick={() => navigate(`/mdm/golden?id=${encodeURIComponent(falseMergeRecs[0].goldenId)}`)}
-          >
-            Inspect &amp; Unmerge <ArrowRight size={12} />
-          </button>
-        </div>
-      )}
+      {/* 4-Step Interactive Playground Loop */}
+      <div className="flow-strip">
+        {flowSteps.map((st) => (
+          <Link key={st.num} to={st.to} className="flow-step-card">
+            <div className="flow-step-num" style={{ background: st.color }}>{st.num}</div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13 }}>{st.title}</div>
+              <div className="text-xs muted" style={{ marginTop: 2 }}>{st.desc}</div>
+            </div>
+          </Link>
+        ))}
+      </div>
 
+      {/* 4 Vibrant Studio Cards */}
       <div>
-        <div className="flex-between" style={{ marginBottom: 8 }}>
-          <h2 style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-            Goldiee Core Modules
+        <div className="flex-between" style={{ marginBottom: 10 }}>
+          <h2 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>
+            Explore the Four Studios
           </h2>
-          <span className="text-xs muted">Shared state synced across all four modules</span>
+          <Link to="/data/sql" className="btn btn-ghost btn-sm">
+            <Database size={13} /> Open SQL Workbench <ArrowRight size={12} />
+          </Link>
         </div>
         <div className="grid-2">
           {services.map((s) => {
             const Icon = s.icon;
             return (
-              <Link key={s.code} to={s.to} className="service-card">
-                <div className="flex-between">
-                  <div className="flex-row" style={{ gap: 10 }}>
+              <div key={s.code} className="service-card" style={{ borderTop: `3.5px solid ${s.color}` }}>
+                <Link to={s.to} style={{ textDecoration: 'none', color: 'inherit', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="flex-row" style={{ gap: 12 }}>
                     <div className="service-icon-tile" style={{ background: s.color }}>
-                      <Icon size={18} />
+                      <Icon size={20} />
                     </div>
                     <div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{s.code}</div>
-                      <div className="text-xs muted">{s.title}</div>
+                      <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 800 }}>{s.code}</div>
+                      <div className="text-xs muted fw-600">{s.title}</div>
                     </div>
                   </div>
-                  <ArrowRight size={15} color="#94a3b8" />
+                  <ArrowRight size={16} color="#9696a0" />
+                </Link>
+                <p className="text-xs muted" style={{ lineHeight: 1.55 }}>{s.desc}</p>
+                <div className="flex-row flex-wrap" style={{ gap: 6 }}>
+                  {s.chips.map((ch) => (
+                    <Link key={ch.to} to={ch.to} className="chip-link">
+                      {ch.label}
+                    </Link>
+                  ))}
                 </div>
-                <p className="text-xs muted" style={{ lineHeight: 1.5 }}>{s.desc}</p>
-                <div className="flex-row" style={{ gap: 18, paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
+                <div className="flex-row" style={{ gap: 22, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
                   {s.metrics.map((m) => (
                     <div key={m.label}>
-                      <div className="tabular fw-600" style={{ fontSize: 15, color: 'var(--text-primary)' }}>{m.val}</div>
+                      <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>
+                        {m.val}
+                      </div>
                       <div className="text-xs muted">{m.label}</div>
                     </div>
                   ))}
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>
       </div>
 
-      <div className="split-detail">
+      {/* Bottom Row: Workspaces & Activity */}
+      <div className="split-2">
         <div className="panel">
           <div className="panel-header">
-            <span className="panel-title">Guided Cross-Module Workflows</span>
+            <span className="panel-title">Your Workspaces ({projects.length})</span>
+            <button className="btn btn-sm" onClick={() => setLauncherOpen(true)}>
+              <Plus size={12} /> Manage
+            </button>
           </div>
           <div className="panel-body flush">
-            {[
-              {
-                title: 'False-Merge Recovery & Selective Detachment',
-                desc: 'Open GLD-SUP-1001, preview before/after diffs, detach ARB-2099 with Do-Not-Match guard, then test 1-click rollback.',
-                icon: GitMerge,
-                to: '/mdm/golden?id=GLD-SUP-1001',
-                badge: 'MDM',
-                tone: 'info' as const,
-              },
-              {
-                title: 'Column-Level Lineage Trace (tax_id / email)',
-                desc: 'Trace fields end-to-end across Source CSVs → CDI Mappings → CDQ Rule Sets → MDM Survivorship → Target Marts.',
-                icon: Network,
-                to: '/cdgc/lineage',
-                badge: 'CDGC',
-                tone: 'teal' as const,
-              },
-              {
-                title: 'CDQ Quarantine & Automatic MDM Trust Downgrades',
-                desc: 'Re-run Ariba quality rules, inspect malformed emails/invalid countries, and watch trust penalties push straight into MDM.',
-                icon: ShieldAlert,
-                to: '/cdq/exceptions',
-                badge: 'CDQ → MDM',
-                tone: 'rose' as const,
-              },
-              {
-                title: 'Visual Mapping Designer & Live Stage Preview',
-                desc: 'Inspect node transforms, edit $$ parameters, preview intermediate rows, and load curated target tables.',
-                icon: Workflow,
-                to: '/cdi/mappings',
-                badge: 'CDI',
-                tone: 'orange' as const,
-              },
-            ].map((item) => {
-              const Icon = item.icon;
+            {projects.map((p) => {
+              const active = p.id === workspace.meta.id;
               return (
-                <Link key={item.title} to={item.to} className="list-row" style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <div className="flex-row" style={{ gap: 10, minWidth: 0 }}>
-                    <Icon size={16} color="#64748b" />
-                    <div style={{ minWidth: 0 }}>
-                      <div className="fw-600" style={{ fontSize: 12.5 }}>{item.title}</div>
-                      <div className="text-xs muted">{item.desc}</div>
-                    </div>
+                <div
+                  key={p.id}
+                  className={`list-row${active ? ' active' : ''}`}
+                  onClick={() => !active && void switchProject(p.id)}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div className="fw-600" style={{ fontSize: 13 }}>{p.name}</div>
+                    <div className="text-xs muted">{p.code} · {p.domain}</div>
                   </div>
-                  <StatusBadge label={item.badge} tone={item.tone} />
-                </Link>
+                  {active ? <StatusBadge label="Active" tone="success" /> : <span className="text-xs muted">Switch →</span>}
+                </div>
               );
             })}
           </div>
         </div>
 
-        <div className="stack-md">
-          <div className="panel">
-            <div className="panel-header">
-              <span className="panel-title">Recent Projects ({projects.length})</span>
-              <span className="text-xs muted">{totalRows} rows in active DB</span>
-            </div>
-            <div className="panel-body flush">
-              {projects.map((p) => {
-                const active = p.id === workspace.meta.id;
-                return (
-                  <div
-                    key={p.id}
-                    className={`list-row${active ? ' active' : ''}`}
-                    onClick={() => !active && void switchProject(p.id)}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div className="fw-600" style={{ fontSize: 12.5 }}>{p.name}</div>
-                      <div className="text-xs muted">{p.code} · {p.domain}</div>
-                    </div>
-                    {active ? <StatusBadge label="Active" tone="success" /> : <span className="text-xs muted">Switch</span>}
-                  </div>
-                );
-              })}
-            </div>
+        <div className="panel">
+          <div className="panel-header">
+            <span className="panel-title">Recent Lab Activity</span>
           </div>
-
-          <div className="panel">
-            <div className="panel-header">
-              <span className="panel-title">Recent Activity</span>
-            </div>
-            <div className="panel-body flush">
-              {workspace.auditLogs.slice(0, 4).map((a) => (
-                <div key={a.id} className="list-row" style={{ cursor: 'default', alignItems: 'flex-start' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 12 }}>{a.summary}</div>
-                    <div className="text-xs muted">{a.actor} · {formatShortTime(a.timestamp)}</div>
-                  </div>
-                  <StatusBadge label={a.module.toUpperCase()} tone="neutral" />
+          <div className="panel-body flush">
+            {workspace.auditLogs.slice(0, 5).map((a) => (
+              <div key={a.id} className="list-row" style={{ cursor: 'default', alignItems: 'flex-start' }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 12.5 }}>{a.summary}</div>
+                  <div className="text-xs muted">{a.actor} · {formatShortTime(a.timestamp)}</div>
                 </div>
-              ))}
-            </div>
+                <StatusBadge label={a.module.toUpperCase()} tone="neutral" />
+              </div>
+            ))}
           </div>
         </div>
       </div>

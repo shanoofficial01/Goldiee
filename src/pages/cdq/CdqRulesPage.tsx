@@ -54,6 +54,24 @@ export function CdqRulesPage() {
 
       <div className="panel">
         <div className="panel-body flush">
+          {workspace.cdq.rules.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-icon-circle" style={{ background: '#ffe4e6', color: '#e11d48' }}>
+                <ShieldCheck size={24} />
+              </div>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>
+                No Quality Rules Yet
+              </div>
+              <p className="text-xs muted" style={{ maxWidth: 440 }}>
+                {tables.length === 0
+                  ? 'Import a CSV table first, then author regex, null, range, domain, referential, or SQL rules right here to catch bad data.'
+                  : 'Create your first validation rule to check emails, tax IDs, country codes, or numeric ranges across your tables!'}
+              </p>
+              <button className="btn btn-cdq btn-sm" onClick={openNew}>
+                <Plus size={13} /> Create First Rule
+              </button>
+            </div>
+          ) : (
           <table className="data-table">
             <thead>
               <tr><th>Rule Name</th><th>Target</th><th>Type</th><th>Dimension</th><th>Severity</th><th>Last Score</th><th>Actions</th></tr>
@@ -81,6 +99,7 @@ export function CdqRulesPage() {
               ))}
             </tbody>
           </table>
+          )}
         </div>
       </div>
 

@@ -6,7 +6,7 @@ export function StatusBadge({
   tone = 'neutral',
 }: {
   label: string;
-  tone?: 'neutral' | 'success' | 'warn' | 'error' | 'info' | 'teal' | 'orange' | 'rose';
+  tone?: 'neutral' | 'amber' | 'success' | 'warn' | 'error' | 'info' | 'teal' | 'orange' | 'rose';
 }) {
   return <span className={`badge badge-${tone}`}>{label}</span>;
 }

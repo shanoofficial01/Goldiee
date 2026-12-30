@@ -13,6 +13,11 @@ export function MdmEntitiesPage() {
   const [newPrefix, setNewPrefix] = useState('GLD-ENT');
   const [newBizKey, setNewBizKey] = useState('business_code');
   const [attrOpen, setAttrOpen] = useState(false);
+  const [relOpen, setRelOpen] = useState(false);
+  const [relName, setRelName] = useState('');
+  const [relToId, setRelToId] = useState('');
+  const [relCard, setRelCard] = useState<'1:1' | '1:N' | 'N:M'>('1:N');
+  const [relFk, setRelFk] = useState('');
   const [attrDraft, setAttrDraft] = useState<MdmAttribute>({
     name: '',
     label: '',
@@ -195,7 +200,20 @@ export function MdmEntitiesPage() {
             </div>
 
             <div className="panel">
-              <div className="panel-header"><span className="panel-title">Entity Relationships ({entity.relationships.length})</span></div>
+              <div className="panel-header">
+                <span className="panel-title">Entity Relationships ({entity.relationships.length})</span>
+                <button
+                  className="btn btn-sm"
+                  onClick={() => {
+                    setRelName('');
+                    setRelToId(workspace.mdm.entities.find((x) => x.id !== entity.id)?.id ?? entity.id);
+                    setRelFk(entity.attributes[1]?.name ?? 'id');
+                    setRelOpen(true);
+                  }}
+                >
+                  <Plus size={12} /> Add Relationship
+                </button>
+              </div>
               <div className="panel-body flush">
                 {entity.relationships.length === 0 ? (
                   <div className="empty-state">No relationships defined on {entity.name}.</div>
@@ -285,6 +303,63 @@ export function MdmEntitiesPage() {
             <label className="flex-row text-xs"><input type="checkbox" checked={attrDraft.isCde} onChange={(e) => setAttrDraft({ ...attrDraft, isCde: e.target.checked })} /> CDE (syncs to CDGC)</label>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={relOpen && Boolean(entity)}
+        onClose={() => setRelOpen(false)}
+        maxWidth={460}
+        title="Add Entity Relationship"
+        footer={
+          <>
+            <button className="btn" onClick={() => setRelOpen(false)}>Cancel</button>
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                if (!entity || !relName.trim()) return;
+                upsertEntity({
+                  ...entity,
+                  relationships: [
+                    ...entity.relationships,
+                    {
+                      id: makeId('rel'),
+                      name: relName.trim(),
+                      fromEntityId: entity.id,
+                      toEntityId: relToId || entity.id,
+                      cardinality: relCard,
+                      foreignKeyAttr: relFk.trim() || 'id',
+                    },
+                  ],
+                  updatedAt: nowIso(),
+                });
+                setRelOpen(false);
+              }}
+            >
+              Save Relationship
+            </button>
+          </>
+        }
+      >
+        <div className="stack-md">
+          <div className="field"><label>Relationship Name</label><input className="input" value={relName} onChange={(e) => setRelName(e.target.value)} placeholder="e.g. Parent Subsidiary" /></div>
+          <div className="grid-2">
+            <div className="field">
+              <label>Target Entity</label>
+              <select className="select" value={relToId} onChange={(e) => setRelToId(e.target.value)}>
+                {workspace.mdm.entities.map((ent) => <option key={ent.id} value={ent.id}>{ent.name}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Cardinality</label>
+              <select className="select" value={relCard} onChange={(e) => setRelCard(e.target.value as '1:1' | '1:N' | 'N:M')}>
+                <option value="1:1">1:1</option>
+                <option value="1:N">1:N</option>
+                <option value="N:M">N:M</option>
+              </select>
+            </div>
+          </div>
+          <div className="field"><label>Foreign Key Attribute</label><input className="input mono" value={relFk} onChange={(e) => setRelFk(e.target.value)} placeholder="country_code" /></div>
+        </div>
       </Modal>
     </div>
   );

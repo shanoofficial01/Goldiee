@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { WorkspaceProvider, useWorkspace } from './state/WorkspaceContext';
 import { HubPage } from './pages/HubPage';
+import { GuidePage } from './pages/GuidePage';
 import { CsvTablesPage } from './pages/data/CsvTablesPage';
 import { SqlWorkbenchPage } from './pages/data/SqlWorkbenchPage';
 import { MdmEntitiesPage } from './pages/mdm/MdmEntitiesPage';
@@ -64,6 +65,7 @@ function AppRoutes() {
     <AppShell>
       <Routes>
         <Route path="/" element={<HubPage />} />
+        <Route path="/guide" element={<GuidePage />} />
         <Route path="/data/tables" element={<CsvTablesPage />} />
         <Route path="/data/sql" element={<SqlWorkbenchPage />} />
 
